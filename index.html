@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gear Museum</title>
+  <meta name="description" content="A gallery of working gear trains. Watch each machine turn, then build a plinth of your own.">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="masthead shell">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✹</span> Gear Museum</a>
+    <a class="collection-link" href="#collection">The collection <span aria-hidden="true">↘</span></a>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Gear Museum</h1>
+      <p>A collection of working gear trains. Follow the motion from input to output in every exhibit.</p>
+    </div>
+    <p id="load-status" role="status">Loading the collection…</p>
+    <section class="exhibit" id="exhibit" aria-labelledby="exhibit-title" hidden>
+      <div class="stage">
+        <span class="stage-code" id="stage-code"></span>
+        <canvas id="machine-board" role="img" aria-label="Animated gear train" aria-describedby="machine-description"></canvas>
+      </div>
+      <div class="placard">
+        <p class="classification">On the plinth</p>
+        <h2 tabindex="-1" id="exhibit-title"></h2>
+        <p class="byline" id="exhibit-author"></p>
+        <dl class="measurements">
+          <div class="ratio"><dt>Output ratio</dt><dd id="exhibit-ratio"></dd><dd class="direction" id="exhibit-direction"></dd></div>
+          <div><dt>Gears</dt><dd id="exhibit-gears"></dd></div>
+          <div><dt>Axles</dt><dd id="exhibit-axles"></dd></div>
+          <div><dt>Meshes</dt><dd id="exhibit-meshes"></dd></div>
+          <div><dt>Footprint</dt><dd id="exhibit-footprint"></dd></div>
+        </dl>
+        <div class="motion-controls">
+          <button class="primary" type="button" id="motion">Pause motion</button>
+          <button type="button" id="reset">Reset</button>
+          <label for="layer" class="sr-only">Visible gear layer</label>
+          <select id="layer">
+            <option value="both">Both layers</option>
+            <option value="0">Layer 1</option>
+            <option value="1">Layer 2</option>
+          </select>
+        </div>
+        <p class="sr-only" id="machine-description"></p>
+      </div>
+    </section>
+
+    <section id="collection" aria-labelledby="collection-title">
+      <div class="collection-header">
+        <h2 id="collection-title">The collection</h2>
+        <p id="collection-count"></p>
+      </div>
+      <ul id="catalogue" class="catalogue"></ul>
+    </section>
+  </main>
+  <footer class="footer shell">
+    <a class="contribute" href="https://loopfunder.com/help-build/gear-museum">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
+    <a href="./LICENSE-MACHINES">Machine licence</a>
+  </footer>
+  <noscript><p class="shell">Enable JavaScript to see the machines and their descriptions.</p></noscript>
+</body>
+</html>

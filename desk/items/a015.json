@@ -1,0 +1,17 @@
+{
+  "item_id": "a015",
+  "title": "Compound drive",
+  "brief": "Design an original machine for machines/a015.json. The output must turn at exactly 391/15 as fast as the input, in the same direction.\n\nUse at most 8 gears on a 104 by 88 peg board. Factor the ratio across two meshes and use a shared axle.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a015.json.",
+  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
+  "points": 20,
+  "slot_path": "machines/a015.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 104,
+    "max_height": 88,
+    "max_gears": 8,
+    "target_num": 391,
+    "target_den": 15
+  }
+}

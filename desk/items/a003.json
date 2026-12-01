@@ -1,0 +1,17 @@
+{
+  "item_id": "a003",
+  "title": "The Long Walk",
+  "brief": "Design an original machine for machines/a003.json. The output must turn at exactly 23/27 as fast as the input, in the same direction.\n\nUse at most 5 gears on a 76 by 76 peg board. Museum seed.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a003.json.",
+  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
+  "points": 0,
+  "slot_path": "machines/a003.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 76,
+    "max_height": 76,
+    "max_gears": 5,
+    "target_num": 23,
+    "target_den": 27
+  }
+}

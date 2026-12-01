@@ -1,0 +1,42 @@
+{
+  "id": "a002",
+  "input": 0,
+  "title": "The Copper Elbow",
+  "output": 3,
+  "gears": [
+    {
+      "x": 19,
+      "y": 19,
+      "teeth": 24,
+      "layer": 0
+    },
+    {
+      "x": 36,
+      "y": 19,
+      "teeth": 10,
+      "layer": 0
+    },
+    {
+      "x": 36,
+      "y": 19,
+      "teeth": 30,
+      "layer": 1
+    },
+    {
+      "x": 36,
+      "y": 40,
+      "teeth": 12,
+      "layer": 1
+    }
+  ],
+  "meshes": [
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      3
+    ]
+  ]
+}

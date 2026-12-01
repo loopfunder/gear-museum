@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+*.log
+# CI scratch space; never committed
+scratch/
+base/
+pr.git/
+_site/
+# the machine index is built when the site is deployed (or locally: npm run registry)
+machines/index.json
+.env
+.env.*
+
+# Local proof artifacts and QA
+witnesses/
+.local-qa/

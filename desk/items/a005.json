@@ -1,0 +1,17 @@
+{
+  "item_id": "a005",
+  "title": "A warm-up",
+  "brief": "Design an original machine for machines/a005.json. The output must turn at exactly 3/2 as fast as the input, in the opposite direction.\n\nUse at most 4 gears on a 48 by 40 peg board. Start with a single pair on one layer.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a005.json.",
+  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
+  "points": 10,
+  "slot_path": "machines/a005.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 48,
+    "max_height": 40,
+    "max_gears": 4,
+    "target_num": -3,
+    "target_den": 2
+  }
+}

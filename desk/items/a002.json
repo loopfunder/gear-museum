@@ -1,0 +1,17 @@
+{
+  "item_id": "a002",
+  "title": "The Copper Elbow",
+  "brief": "Design an original machine for machines/a002.json. The output must turn at exactly 6/1 as fast as the input, in the same direction.\n\nUse at most 4 gears on a 70 by 70 peg board. Museum seed.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a002.json.",
+  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
+  "points": 0,
+  "slot_path": "machines/a002.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 70,
+    "max_height": 70,
+    "max_gears": 4,
+    "target_num": 6,
+    "target_den": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "gear-museum",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "licence": "Apache-2.0 (code), CC-BY-4.0 (machines)",
+  "slots": [
+    {
+      "pattern": "^machines/(?<item>a(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120))\\.json(?![\\s\\S])$",
+      "item_id": "{item}",
+      "max_bytes": 4096,
+      "description": "One machine at machines/a001.json through machines/a120.json. Format in docs/FORMAT.md."
+    }
+  ],
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "tests/**",
+    "test/**",
+    "docs/**",
+    "src/**",
+    "index.html",
+    "machines/index.json",
+    "package.json",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "LICENSE-MACHINES",
+    "NOTICE",
+    ".gitignore"
+  ]
+}
