@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "machines",
+  "index": "machines/index.json",
+  "checker": "gear.mjs",
+  "stage": "gear",
+  "registry": "build-machines-index.mjs",
+  "seedIds": [
+    "a001",
+    "a002",
+    "a003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "machines",
+    "LICENSE",
+    "LICENSE-MACHINES",
+    "NOTICE"
+  ]
+}

@@ -317,10 +317,10 @@ test('the gate budgets its change list and binds a desk removal to the named ite
     authorId:String(project.desk_bot_id),headRepo:'test/museum',baseRepo:'test/museum',headRef,
   }});
   assert.match(check('M\0file\0'.repeat(600),'').reason, /too large to verify/);
-  for (const ref of ['desk/remove-a004','desk/remove-a004-abc']) {
+  for (const ref of ['desk/remove-a004-deadbeef']) {
     assert.equal(check('D\0machines/a004.json\0',ref).ok,true);
   }
-  for (const ref of ['desk/remove-a040','desk/remove-a0040','desk/remove-other']) {
+  for (const ref of ['desk/remove-a004','desk/remove-a004-abc','desk/remove-a040-deadbeef','desk/remove-a0040-deadbeef','desk/remove-other-deadbeef']) {
     assert.equal(check('D\0machines/a004.json\0',ref).ok,false);
   }
 });
