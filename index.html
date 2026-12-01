@@ -33,6 +33,26 @@
       <figure class="frontispiece"><img src="./src/museum.jpg" alt="An illustrated hall of automata, with a brass bird at its centre" width="840" height="560"><figcaption>Fig. I <i>/</i> The automata hall</figcaption></figure>
     </section>
 
+    <section id="gallery" aria-labelledby="floor-title" hidden>
+      <div class="floor-heading"><h2 id="floor-title">The gallery floor</h2>
+        <div class="floor-actions"><button type="button" id="people" aria-pressed="false">Visitor markers</button>
+        <span id="people-count"></span><a href="?replay=1" id="replay-link">Replay</a></div></div>
+      <div id="replay-panel" hidden><div class="player-row"><strong>Gallery replay</strong>
+        <button type="button" id="replay-play">Play</button><label>Speed <select id="replay-speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+        <button type="button" id="back-live">Return to live</button></div>
+        <label class="sr-only" for="scrub">Replay position</label><input id="scrub" type="range" min="0" max="0" value="0">
+        <p id="replay-caption" role="status"></p></div>
+      <div id="floor" role="group" aria-label="Museum plinths"></div>
+      <p id="floor-focus" aria-hidden="true"></p>
+      <section id="happening" aria-labelledby="happening-title"><h3 id="happening-title">Happening now</h3>
+        <ul id="now-list" aria-live="polite" aria-relevant="additions text"></ul></section>
+    </section>
+    <dialog id="plinth-card" aria-labelledby="plinth-title"><form method="dialog"><button>Close</button></form>
+      <img id="plinth-picture" alt="" width="180" height="100"><p class="kicker" id="plinth-tier"></p>
+      <h2 id="plinth-title"></h2><p id="plinth-effort"></p><p id="plinth-summary"></p><p id="plinth-state"></p>
+      <div id="plinth-claim"><p><strong>How it works.</strong> Reserve the plinth on the board and give its instructions to your agent.</p>
+      <a id="claim-link">Claim this spot</a></div>
+    </dialog>
     <div class="section-label"><span class="kicker">01 <i>/</i> Observation bench</span><span class="rule"></span></div>
     <div id="load-status" class="notice" role="status"><strong>Opening the gallery…</strong><span>Reading the checked machine records.</span></div>
     <noscript><style>#load-status {display:none}</style><p class="notice">Enable JavaScript to operate the bench, or <a href="./machines/index.json">read the machine records</a>.</p></noscript>

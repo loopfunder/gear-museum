@@ -1,4 +1,7 @@
-import { createDrawing, describe, exhibitNote, exhibitLink, selectExhibit } from './viewer.js';
+import { Museum, credit, markerLabel, relative, watchMuseum } from './museum-live.js';
+import { mountPlayer } from './museum-player.js';
+import { presence } from './museum-presence.js';
+import { claimUrl, createDrawing, describe, exhibitNote, exhibitLink, selectExhibit } from './viewer.js';
 
 const byId = id => document.getElementById(id);
 const showText = (id, text) => { byId(id).textContent = text; };
@@ -39,7 +42,7 @@ function syncMotion() {
   motion.dataset.running = String(animate);
   if (frame !== undefined) cancelAnimationFrame(frame);
   lastTick = undefined;
-  frame = animate && !document.hidden ? requestAnimationFrame(tick) : undefined;
+  frame = animate && detailDraw && !document.hidden ? requestAnimationFrame(tick) : undefined;
   draw();
 }
 
@@ -71,6 +74,7 @@ function paintCard(machine) {
 }
 
 function slotCard(slot) {
+  const marker = museum.marker(slot.id);
   const li = make('li', 'slot-card');
   const picture = make('img');
   picture.src = './' + slot.preview;
@@ -81,27 +85,19 @@ function slotCard(slot) {
   info.append(make('span','slot-tier',slot.id.toUpperCase() + ' · ' + slot.tier),
     make('h3','',slot.title));
   heading.append(picture, info);
-  const effort = make('p','effort', `About ${slot.effort.minutes} min · ${slot.effort.model} model`);
+  const effort = make('p','effort', `About ${slot.effort.minutes} min`);
   const details = make('details');
   const needs = make('ul');
   for (const need of slot.needs) needs.append(make('li','',need));
   details.append(make('summary','','Requirements and effort'), needs, make('p','',slot.effort.why));
-  const add = make('a','','Add this piece with your own agent');
-  add.href = 'https://loopfunder.com/help-build/gear-museum';
-  li.append(heading, make('p','',slot.summary), effort, details, add);
+  const open = make('button', '', marker ? markerLabel(marker) : 'View plinth');
+  open.addEventListener('click', () => openCard(slot.id));
+  li.append(heading);
+  if (slot.summary) li.append(make('p','',slot.summary));
+  li.append(effort);
+  if (slot.needs.length) li.append(details);
+  li.append(open);
   return li;
-}
-
-function paintSlots(slots) {
-  const filter = byId('tier-filter');
-  const render = () => {
-    const selected = slots.filter(slot => filter.value === 'all' || slot.tier === filter.value);
-    byId('slots').replaceChildren(...selected.map(slotCard));
-    showText('slot-count', selected.length + (selected.length === 1 ? ' open plinth' : ' open plinths'));
-  };
-  byId('workshop').hidden = false;
-  filter.addEventListener('change', render);
-  render();
 }
 
 function focusExhibit() {
@@ -147,42 +143,255 @@ function paintExhibit(machine) {
   draw();
 }
 
-async function load() {
-  try {
-    const response = await fetch('./machines/index.json');
-    if (!response.ok) throw new Error('missing index');
-    const { machines, open_slots = [] } = await response.json();
-    if (!Array.isArray(machines)) throw new Error('invalid index');
-    paintSlots(open_slots);
-    if (location.hash === '#workshop') byId('workshop').scrollIntoView();
-    if (machines.length === 0) {
-      status.replaceChildren(make('strong', '', 'The first plinth is waiting.'), make('span', '', 'There are no machines on display yet. The first checked contribution will appear here.'));
-      return;
+const museum = new Museum();
+const floor = byId('floor'), dialog = byId('plinth-card');
+const plinths = new Map();
+const fallback = new Map();
+let slots = new Map(), built = new Map(), replay = null, cardId, previousBuilt;
+let catalogueKey, slotKey, detailKey, first = true, player, markersWanted = !motionPreference.matches;
+const floorCells = new Map();
+
+function openCard(id) {
+  cardId = id;
+  updateCard();
+  if (!dialog.open) dialog.showModal();
+}
+function updateCard() {
+  const slot = slots.get(cardId);
+  if (!slot || (replay && !replay.end)) { if (dialog.open) dialog.close(); return; }
+  const marker = museum.marker(cardId);
+  showText('plinth-title', slot.title);
+  showText('plinth-tier', cardId.toUpperCase() + ' · ' + slot.tier);
+  showText('plinth-effort', 'About ' + slot.effort.minutes + ' min');
+  showText('plinth-summary', slot.summary || '');
+  showText('plinth-state', markerLabel(marker));
+  byId('plinth-picture').src = './' + slot.preview;
+  byId('plinth-claim').hidden = Boolean(marker);
+  if (marker) byId('claim-link').removeAttribute('href');
+  else byId('claim-link').href = claimUrl(cardId);
+}
+dialog.addEventListener('close', () => { cardId = null; });
+
+function selectPlinth(id) {
+  if (built.has(id)) {
+    if (replay) replay.inspection = id;
+    if (location.hash !== '#' + id) location.hash = id;
+    paintExhibit(built.get(id));
+    focusExhibit();
+  } else if (slots.has(id) && (!replay || replay.end)) openCard(id);
+}
+function cell(id) {
+  if (floorCells.has(id)) return floorCells.get(id);
+  const button = make('button','plinth');
+  button.type = 'button';
+  button.dataset.slot = id;
+  const image = make('img'); image.alt = '';
+  button.append(image, make('span','',id.toUpperCase()), make('small'));
+  button.onclick = () => selectPlinth(id);
+  floorCells.set(id, button);
+  return button;
+}
+function renderFloor(machines, arrivals) {
+  const ids = [...new Set([...slots.keys(), ...plinths.keys(), ...machines.keys(), ...(replay?.visible.keys() ?? [])])].sort();
+  for (const [i, id] of ids.entries()) {
+    const inHistory = replay && !replay.end;
+    const button = cell(id), machine = built.get(id), slot = slots.get(id);
+    const historic = inHistory && replay.visible.get(id);
+    const marker = (!replay || replay.end) && slot && museum.marker(id);
+    const state = machine ? 'built' : historic ? 'historical' : marker?.state || 'open';
+    const event = museum.event(id);
+    const builder = credit(historic?.handle ?? (event?.kind === 'accepted' ? event.handle : machine?.author));
+    const label = machine || historic ? 'Placed by ' + builder : markerLabel(marker);
+    const title = machine?.title ?? historic?.title ?? slot?.title ?? plinths.get(id)?.title ?? id;
+    button.dataset.state = state;
+    button.disabled = !machine && (Boolean(inHistory) || !slot);
+    const src = './' + (machine?.preview ?? slot?.preview ?? 'src/seal.svg');
+    if (button.firstChild.getAttribute('src') !== src) button.firstChild.src = src;
+    const short = machine ? 'Built' : historic ? 'Former exhibit' : marker?.state === 'claimed' ? 'Claimed' :
+      marker?.state === 'pending' ? 'Accepted' : marker ? 'Being checked' : inHistory ? 'Empty' : 'Open';
+    if (button.children[2].textContent !== short) button.children[2].textContent = short;
+    button.title = button.ariaLabel = [id.toUpperCase(), title, short === 'Empty' ? short : label].join(' · ');
+    if (arrivals.has(id) && !motionPreference.matches) {
+      button.classList.remove('landed');
+      void button.offsetWidth;
+      button.classList.add('landed');
     }
-    const rank = { showcase: 0, standard: 1, starter: 2 };
-    machines.sort((a, b) => (rank[a.tier] ?? 3) - (rank[b.tier] ?? 3));
-    byId('catalogue').append(...machines.map(paintCard));
-    byId('collection').hidden = false;
-    showText('collection-count', `${machines.length} ${machines.length === 1 ? 'machine' : 'machines'}`);
-    status.hidden = true;
-    paintExhibit(selectExhibit(machines, location.hash));
-    if (cards.has(location.hash.slice(1))) focusExhibit();
-    else if (location.hash === '#collection') byId('collection').scrollIntoView();
-    window.addEventListener('hashchange', () => {
-      if (['#collection', '#museum', '#workshop'].includes(location.hash)) return;
-      paintExhibit(selectExhibit(machines, location.hash));
-      if (cards.has(location.hash.slice(1))) focusExhibit();
-    });
-    resizer.observe(byId('machine-board'));
-    syncMotion();
-  } catch {
-    status.hidden = false;
-    const retry = make('button', '', 'Try again');
-    retry.addEventListener('click', () => location.reload());
-    status.replaceChildren(make('strong', '', 'The bench is unavailable.'), make('span', '', 'We could not read the catalogue.'), retry);
+    if (floor.children[i] !== button) floor.insertBefore(button, floor.children[i] ?? null);
   }
+  for (const button of [...floor.children]) if (!ids.includes(button.dataset.slot)) button.remove();
+}
+function strip(machines) {
+  const rows = [];
+  const changes = [];
+  for (const id of new Set([...slots.keys(), ...machines.keys()])) {
+    const m = machines.get(id), row = museum.live.get(id), event = museum.event(id);
+    if (row && !m) rows.push({id, label:markerLabel(row), at:row.since});
+    else if (event || m) {
+      const kind = event?.kind;
+      const label = m ? 'Placed by ' + credit(kind === 'accepted' ? event.handle : m.author)
+        : kind === 'accepted' ? 'Awaiting publication · ' + credit(event.handle)
+        : kind === 'removed' ? 'Removed' : 'Reopened';
+      changes.push({ id, label, at:event?.at });
+    }
+  }
+  changes.sort((a,b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
+  rows.push(...changes.slice(0, 4));
+  const list = byId('now-list');
+  if (!rows.length) rows.push({id:'', label:'The first plinth is waiting.'});
+  const existing = new Map([...list.children].map(li => [li.dataset.key, li]));
+  rows.forEach(({id,label,at}, i) => {
+    const key = JSON.stringify([id,label,at]);
+    const li = existing.get(key) || make('li');
+    if (!li.firstChild) {
+      li.dataset.key = key;
+      li.append(make('span','',[id.toUpperCase(),label].filter(Boolean).join(' · ')), make('small'));
+      li.lastChild.setAttribute('aria-live','off');
+    }
+    const age = id ? relative(at) : '';
+    if (li.lastChild.textContent !== age) li.lastChild.textContent = age;
+    if (list.children[i] !== li) list.insertBefore(li, list.children[i] ?? null);
+    existing.delete(key);
+  });
+  for (const li of existing.values()) li.remove();
 }
 
+function render() {
+  if (!museum.index) return;
+  const source = replay && !replay.end && replay.snapshot ? replay.snapshot : museum.machines();
+  const machines = new Map(source.map(m => [m.id,m]));
+  const rank = { showcase: 0, standard: 1, starter: 2 };
+  built = new Map([...machines].filter(([id]) => !replay || replay.end ||
+    (replay.visible.has(id) && !replay.visible.get(id).removed_at)).sort((a,b) =>
+      (rank[a[1].tier] ?? 3) - (rank[b[1].tier] ?? 3)));
+  slots = new Map((museum.index.open_slots ?? []).map(s => [s.id,s]));
+  plinths.clear();
+  for (const s of slots.values()) plinths.set(s.id, s);
+  for (const m of museum.index.machines) plinths.set(m.id, m);
+  for (const [id, s] of fallback) {
+    if ((museum.withdrawn.has(id) || !museum.index.open_slots) && !machines.has(id) && !slots.has(id)) slots.set(id,s);
+  }
+  const arrivals = replay ? new Set([replay.arrival]) : new Set(previousBuilt ? [...machines.keys()].filter(id=>!previousBuilt.has(id)) : []);
+  if (!replay) previousBuilt = new Set(machines.keys());
+  renderFloor(machines, arrivals);
+  describeFocus();
+  if (!replay) strip(machines);
+  byId('gallery').hidden = false;
+  const selected = [...slots.values()].filter(s => byId('tier-filter').value === 'all' || byId('tier-filter').value === s.tier);
+  const slotVersion = JSON.stringify(selected.map(s => [s, museum.marker(s.id)]));
+  if (slotVersion !== slotKey) {
+    byId('slots').replaceChildren(...selected.map(slotCard));
+    const open = selected.filter(s => !museum.marker(s.id)).length;
+    showText('slot-count', open + (open === 1 ? ' open plinth' : ' open plinths'));
+    slotKey = slotVersion;
+  }
+  byId('workshop').hidden = Boolean(replay && !replay.end);
+  const entries = [...built.values()];
+  const version = JSON.stringify(entries);
+  if (version !== catalogueKey) {
+    cards.clear();
+    byId('catalogue').replaceChildren(...entries.map(paintCard));
+    showText('collection-count', entries.length + (entries.length === 1 ? ' machine' : ' machines'));
+    catalogueKey = version;
+    // New catalogue nodes need the current selection marked, even if the bench did not change.
+    cards.get(activeId)?.setAttribute('aria-current', 'true');
+  }
+  byId('collection').hidden = !entries.length;
+  status.hidden = Boolean(entries.length) || Boolean(replay);
+  if (entries.length) {
+    const m = (!replay?.end && built.get(replay?.inspection)) || selectExhibit(entries, location.hash);
+    const key = JSON.stringify(m);
+    if (detailKey !== key) { paintExhibit(m); detailKey = key; syncMotion(); }
+  } else {
+    byId('exhibit').hidden = true;
+    detailDraw = detailKey = null;
+    syncMotion();
+    if (!replay) status.textContent = 'The first plinth is waiting.';
+  }
+  if (dialog.open) updateCard();
+}
+
+const visitors = presence((peers,count) => {
+  for (const marker of floor.querySelectorAll('.visitor')) marker.remove();
+  showText('people-count', count == null ? '' : count + (count === 1 ? ' person here' : ' people here'));
+  for (const peer of peers) {
+    const i = Math.floor(peer.y * 10) * 12 + Math.floor(peer.x * 12) + 1;
+    const button = floorCells.get(peer.slot ?? 'a' + String(i).padStart(3,'0'));
+    if (!button?.isConnected) continue;
+    const dot = make('i','visitor');
+    dot.setAttribute('aria-hidden','true');
+    dot.title = peer.label;
+    dot.style.left = (10 + peer.x * 12 % 1 * 80) + '%';
+    dot.style.top = (10 + peer.y * 10 % 1 * 80) + '%';
+    button.append(dot);
+  }
+});
+function point(event) {
+  const button = event.target.closest('[data-slot]');
+  if (!button) return;
+  const id = button.dataset.slot, i = Number(id.slice(1)) - 1, rect = button.getBoundingClientRect();
+  const offset = (v, origin, size) => v == null ? 0.5 : Math.min(.999, Math.max(0,(v-origin)/size));
+  visitors.move({ slot:id, x:(i % 12 + offset(event.clientX,rect.left,rect.width))/12,
+    y:(Math.floor(i / 12) + offset(event.clientY,rect.top,rect.height))/10 });
+}
+floor.addEventListener('pointermove',point);
+floor.addEventListener('focusin',point);
+let hovered;
+function describeFocus() {
+  const button = hovered ?? document.activeElement?.closest('#floor .plinth');
+  const text = button?.title ?? '';
+  if (byId('floor-focus').textContent !== text) showText('floor-focus', text);
+}
+floor.addEventListener('pointerover', e => { hovered = e.target.closest('.plinth'); describeFocus(); });
+floor.addEventListener('pointerleave', () => { hovered = null; describeFocus(); });
+floor.addEventListener('focusin', describeFocus);
+floor.addEventListener('focusout', () => queueMicrotask(describeFocus));
+
+const watch = watchMuseum(museum, reason => {
+  if (!museum.index) {
+    if (reason === 'index-error') status.textContent = 'The catalogue is unavailable. The gallery will try again.';
+    return;
+  }
+  if (first) {
+    first = false;
+    player.sync();
+    syncServices();
+    render();
+    if (built.has(location.hash.slice(1))) focusExhibit();
+    else if (slots.has(location.hash.slice(1)) && !player.active) openCard(location.hash.slice(1));
+    else if (['#collection','#workshop'].includes(location.hash)) byId(location.hash.slice(1)).scrollIntoView();
+  } else if (replay?.end) player.refresh();
+  else render();
+});
+function syncServices() {
+  const live = !player?.active && !document.hidden;
+  watch(!document.hidden);
+  byId('people').hidden = Boolean(player?.active);
+  byId('people').setAttribute('aria-pressed', String(markersWanted));
+  void visitors.enable(live && !!museum.index && markersWanted);
+}
+player = mountPlayer({ getMachines: () => museum.machines(), reduced: motionPreference,
+  render(frame) { replay = frame; render(); },
+  mode() { if (dialog.open) dialog.close(); syncServices(); }
+});
+byId('people').onclick = () => { markersWanted = !markersWanted; syncServices(); };
+motionPreference.addEventListener('change', () => { markersWanted = !motionPreference.matches; syncServices(); });
+document.addEventListener('visibilitychange',syncServices);
+window.addEventListener('pagehide', () => { watch(false); void visitors.enable(false); });
+window.addEventListener('pageshow',syncServices);
+byId('tier-filter').onchange = render;
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  if (slots.has(id) && !replay) openCard(id);
+  if (built.has(id)) {
+    if (replay) replay.inspection = id;
+    render(); focusExhibit();
+  }
+});
+resizer.observe(byId('machine-board'));
+fetch('./src/plinths.json').then(r => r.json()).then(rows => {
+  for (const row of rows) fallback.set(row.id,{ ...row, preview:'src/seal.svg', effort:{minutes:row.minutes}, needs:[] });
+  render();
+}).catch(() => {});
 motion.addEventListener('click', () => { animate = !animate; syncMotion(); });
 motionPreference.addEventListener('change', () => { animate = !motionPreference.matches; syncMotion(); });
 document.addEventListener('visibilitychange', syncMotion);
@@ -207,4 +416,4 @@ byId('copy').addEventListener('click', async () => {
     showText('copy-status', 'Automatic copying is unavailable. Copy the selected exhibit link.');
   }
 });
-load();
+syncServices();

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "a004",
+    "title": "Returning bend",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a005",
+    "title": "Three turns for two",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a006",
+    "title": "Quarter gain",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a007",
+    "title": "Reverse cadence",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a008",
+    "title": "Five over three",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a009",
+    "title": "Seven for three",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a010",
+    "title": "Crosswise seven",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a011",
+    "title": "Gentle overdrive",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a012",
+    "title": "Nine-beat return",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a013",
+    "title": "Eleven-beat return",
+    "tier": "starter",
+    "minutes": 5
+  },
+  {
+    "id": "a014",
+    "title": "The steep ascent",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a015",
+    "title": "High spindle",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a016",
+    "title": "Cross-shaft relay",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a017",
+    "title": "Narrow elbow",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a018",
+    "title": "Offset staircase",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a019",
+    "title": "Copper bridge",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a020",
+    "title": "Return spindle",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a021",
+    "title": "Twin landing",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a022",
+    "title": "Dogleg transfer",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a023",
+    "title": "Low-rise relay",
+    "tier": "standard",
+    "minutes": 15
+  },
+  {
+    "id": "a024",
+    "title": "The high traverse",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a025",
+    "title": "Triple switchback",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a026",
+    "title": "Long crossing",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a027",
+    "title": "Gallery stair",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a028",
+    "title": "Folded ascent",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a029",
+    "title": "The return gallery",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a030",
+    "title": "Across the rafters",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a031",
+    "title": "The turning bridge",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a032",
+    "title": "Three landings",
+    "tier": "showcase",
+    "minutes": 30
+  },
+  {
+    "id": "a033",
+    "title": "The winding walk",
+    "tier": "showcase",
+    "minutes": 30
+  }
+]

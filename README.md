@@ -54,3 +54,23 @@ made by the desk App, so the verdict covers the current collection. Block
 force pushes and branch deletion. Give the desk's App the
 branch-creation bypass required for its `desk/` branches. The deploy job skips
 private repositories.
+
+## Live floor and replay
+
+Select a plinth on the gallery floor to inspect its commission or open the machine on the observation bench. The commission card shows the tier and estimated minutes. Its claim link opens that specific plinth on the project board.
+
+While the page is visible, the floor checks the published machine index and public desk activity every 15 seconds. The desk supplies the builder and status. The index supplies the drawing. During a desk outage the floor continues reading the index and retries activity with increasing delays. Visitor markers follow pointer and keyboard focus. Use **Visitor markers** to change visibility. Reduced motion starts with markers and autoplay off.
+
+Open `?replay=1` on the museum URL for a direct replay. The slider steps through installations and removals. Undated machines use published order, and former installations use a labelled marker when their drawing is unavailable. **Return to live** restores the current gallery. The final frame uses the current published collection and live plinth states.
+
+All viewer modules and the commissioning fallback ship under `src/` in the existing Pages layout. The fallback supplies titles, tiers and minutes during a withdrawal before the next index is available. If commissions change, update `src/plinths.json` alongside them and run `node --test test/museum-live.test.mjs`.
+
+### Developer checks and recording
+
+From the project root, with the generated `machines/index.json` and thumbnails present:
+
+- `node --test test/museum-live.test.mjs` runs the state, timing, metadata and presence checks with the recorded public feed and staged transitions.
+- `python -B tools/check-live-view.py` runs keyboard, pointer, replay, offline and presence interactions in headless Chromium at 375 and 1440 pixels. The harness serves the public asset tree under `/gear-museum/` and supplies local desk fixtures.
+- `node tools/make-replay.mjs` records the actual viewer to [the replay](shots/replay.webm) and [the poster](shots/replay.jpg). The optional first argument selects a Python executable. Recording uses Python Playwright, an available headless Chromium, curl and ffmpeg. It reads the public activity and timeline once, renders the slider positions, and holds the first and final frames. The existing Pages assembly includes both files from `shots/`.
+
+The static viewer has no package dependencies. Browser QA and capture are optional developer tools.

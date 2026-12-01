@@ -185,3 +185,7 @@ export function createDrawing(canvas, machine, { labels = false } = {}) {
     }
   };
 }
+
+export function claimUrl(id) {
+  return 'https://loopfunder.com/help-build/gear-museum?claim=' + encodeURIComponent(id);
+}
