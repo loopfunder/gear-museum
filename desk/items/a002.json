@@ -1,8 +1,8 @@
 {
   "item_id": "a002",
   "title": "The Copper Elbow",
-  "brief": "Design an original machine for machines/a002.json. The output must turn at exactly 6/1 as fast as the input, in the same direction.\n\nUse at most 4 gears on a 70 by 70 peg board. Museum seed.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a002.json.",
-  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
+  "brief": "Starter · The Copper Elbow. A wheel above the elbow takes up the motion of the axle below. The two short stages together make six output turns for each input turn.\n\nDeliver 6/1 within 70 × 70 pegs and 4 gears. Mesh at least 4 wheels in 3 or more tooth sizes. Turn corners at 1 or more pegs. Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs machines/a002.json.",
+  "acceptance": "ACCEPTED for machines/a002.json under the starter rules. Deliver 6/1 within 70 × 70 pegs and 4 gears. Mesh at least 4 wheels in 3 or more tooth sizes. Turn corners at 1 or more pegs. Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too. Every gear belongs to a shortest drive route.",
   "points": 0,
   "slot_path": "machines/a002.json",
   "check_kind": "auto",
@@ -12,6 +12,29 @@
     "max_height": 70,
     "max_gears": 4,
     "target_num": 6,
-    "target_den": 1
+    "target_den": 1,
+    "quality": {
+      "min_engaged": 4,
+      "min_sizes": 3,
+      "min_corners": 1,
+      "min_shared": 0,
+      "min_distance": 6
+    }
+  },
+  "detail": {
+    "summary": "A wheel above the elbow takes up the motion of the axle below. The two short stages together make six output turns for each input turn.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 5,
+      "model": "light",
+      "why": "Choose matching parity, fold three contacts and check clearance at the bend."
+    },
+    "preview": "thumbs/a002.svg",
+    "needs": [
+      "Deliver 6/1 within 70 × 70 pegs and 4 gears.",
+      "Mesh at least 4 wheels in 3 or more tooth sizes.",
+      "Turn corners at 1 or more pegs.",
+      "Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too."
+    ]
   }
 }

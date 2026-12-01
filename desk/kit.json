@@ -8,7 +8,10 @@
   "seedIds": [
     "a001",
     "a002",
-    "a003"
+    "a003",
+    "a034",
+    "a035",
+    "a036"
   ],
   "specs": true,
   "pages": [
@@ -17,6 +20,7 @@
     "machines",
     "LICENSE",
     "LICENSE-MACHINES",
-    "NOTICE"
+    "NOTICE",
+    "thumbs"
   ]
 }

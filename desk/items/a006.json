@@ -1,9 +1,9 @@
 {
   "item_id": "a006",
-  "title": "A warm-up",
-  "brief": "Design an original machine for machines/a006.json. The output must turn at exactly 5/4 as fast as the input, in the opposite direction.\n\nUse at most 4 gears on a 48 by 40 peg board. Start with a single pair on one layer.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a006.json.",
-  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
-  "points": 10,
+  "title": "Quarter gain",
+  "brief": "Starter · Quarter gain. Trace the small gain from four handle turns to five at the far hub. Its 5/4 ratio gives the reversing series a distinct pace to compare by eye.\n\nDeliver -5/4 within 48 × 40 pegs and 4 gears. Mesh at least 4 wheels in 3 or more tooth sizes. Turn corners at 1 or more pegs. Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs machines/a006.json.",
+  "acceptance": "ACCEPTED for machines/a006.json under the starter rules. Deliver -5/4 within 48 × 40 pegs and 4 gears. Mesh at least 4 wheels in 3 or more tooth sizes. Turn corners at 1 or more pegs. Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too. Every gear belongs to a shortest drive route.",
+  "points": 1,
   "slot_path": "machines/a006.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -12,6 +12,29 @@
     "max_height": 40,
     "max_gears": 4,
     "target_num": -5,
-    "target_den": 4
+    "target_den": 4,
+    "quality": {
+      "min_engaged": 4,
+      "min_sizes": 3,
+      "min_corners": 1,
+      "min_shared": 0,
+      "min_distance": 6
+    }
+  },
+  "detail": {
+    "summary": "Trace the small gain from four handle turns to five at the far hub. Its 5/4 ratio gives the reversing series a distinct pace to compare by eye.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 5,
+      "model": "light",
+      "why": "Choose matching parity, fold three contacts and check clearance at the bend."
+    },
+    "preview": "thumbs/slot-a006.svg",
+    "needs": [
+      "Deliver -5/4 within 48 × 40 pegs and 4 gears.",
+      "Mesh at least 4 wheels in 3 or more tooth sizes.",
+      "Turn corners at 1 or more pegs.",
+      "Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too."
+    ]
   }
 }

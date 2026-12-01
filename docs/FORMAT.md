@@ -15,9 +15,9 @@ after trimming surrounding whitespace.
 The local command uses the item records and other machine files in your working
 folder. CI uses the versions on the checked base commit.
 
-## Complete example
+## Format illustration
 
-This pair turns the output twice as fast as the input, in the opposite direction.
+This pair turns the output twice as fast as the input, in the opposite direction. It illustrates the file format and falls two meshing wheels short of the starter floor. See the [quality standard](QUALITY.md) for a passing design and all three tiers.
 
 ```json
 {
@@ -53,12 +53,12 @@ duplicate keys (including escaped spellings), the keys `__proto__`,
 `constructor` and `prototype`, malformed JSON, and more than three nested
 objects or arrays. The file contains no executable content or external assets.
 
-The base-branch item `spec` contains exactly `max_width`, `max_height`,
-`max_gears`, `target_num`, and `target_den`. Width and height are in `4..160`;
+The base-branch item `spec` contains `max_width`, `max_height`,
+`max_gears`, `target_num`, `target_den`, and `quality`. The last object sets minimums for engaged wheels, sizes, corner pegs, shared working axles and drive distance. Width and height are in `4..160`;
 gear limits are in `2..16`. The target is a nonzero reduced fraction with a
 positive denominator. Its numerator's magnitude and denominator are at most
 2,147,483,647. Item records use UTF-8 JSON with unique keys and plain integer
-number tokens. The checker refuses missing or malformed base item data.
+numbers. The checker refuses missing or malformed base item data.
 
 ## Geometry and motion
 
@@ -101,13 +101,12 @@ number tokens. The checker refuses missing or malformed base item data.
    wheel that merely attaches a port to an existing axle leaves the same drive.
    The tooth counts and relative positions of the engaged wheels are part of the design. The check
    compares against machine files on base and stops if a base entry is unreadable
-   or fails its own item spec. Deliberate rescaling, adding a meshing idler or changing engaged
-   tooth counts can make a distinct train.
+   or fails its own item spec. The quality check then measures structural distance and wheel proportions against each exhibit.
+   Consult the [quality standard](QUALITY.md) for the score and historical admissions.
 
 ## Design tips
 
-For a warm-up, pick tooth counts in the ratio the item requests. Put both
-gears in layer 0 and use a horizontal span equal to their summed radii. For a
+For a starter, choose end wheels in the requested ratio and fold a three-contact route through two idlers. Pick compatible tooth parity so each center spacing lands on whole pegs. For a
 compound drive, put the second stage on a different layer and start it on
 the previous stage's final peg. A one-layer idler reverses direction again
 without changing the magnitude. Make a rough drawing and leave room at a

@@ -15,7 +15,7 @@ const run = (script, ...args) => spawnSync(process.execPath,
 
 const project = JSON.parse(load('desk/project.json'));
 
-test('the actual manifest and gate accept the format example at its slot', () => {
+test('the gate accepts the format illustration and the quality check identifies its shortfall', () => {
   const example = load('docs/FORMAT.md').split('```json\n')[1].split('\n```')[0];
   const bytes = Buffer.from(example);
   const adapter = {
@@ -27,7 +27,8 @@ test('the actual manifest and gate accept the format example at its slot', () =>
   const valid = evaluateGate({ project, nameStatus: 'A\0machines/a004.json\0', title: 'a004', git: adapter });
   assert.equal(valid.ok, true, valid.reason);
   const result = checkGear(valid.bytes.toString(), { expectedId: valid.itemId, spec: JSON.parse(load('desk/items/a004.json')).spec });
-  assert.equal(result.ok, true, result.errors.join(', '));
+  assert.equal(result.ok, false);
+  assert.match(result.errors[0], /2 meshing wheels.*at least 4/);
   for (const path of ['machines/a004.json\n', 'machines/index.json', 'machines/a000.json', 'machines/a121.json']) {
     assert.equal(evaluateGate({ project, nameStatus: `A\0${path}\0`, title: 'a004', git: adapter }).ok, false, path);
   }
@@ -43,7 +44,8 @@ test('the CI handoff uses only the explicit base specs and catalog and final fai
     const gate = join(scratch, 'gate.json');
     const submission = join(scratch, 'submission.json');
     const item = JSON.parse(load('desk/items/a004.json'));
-    const example = load('docs/FORMAT.md').split('```json\n')[1].split('\n```')[0];
+    const example = load('test/fixtures/a004.json');
+    writeFileSync(join(dir, 'legacy.json'), '[]');
     const args = ['--gate', gate, '--existing', base, '--specs', specs, '--out', scratch];
     const final = () => run('final', '--stage', 'gear', '--out', scratch);
     assert.equal(final().status, 1, 'missing verdict fails');

@@ -1,9 +1,9 @@
 {
   "item_id": "a021",
-  "title": "Compound drive",
-  "brief": "Design an original machine for machines/a021.json. The output must turn at exactly 221/15 as fast as the input, in the same direction.\n\nUse at most 8 gears on a 104 by 88 peg board. Factor the ratio across two meshes and use a shared axle.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a021.json.",
-  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
-  "points": 20,
+  "title": "Twin landing",
+  "brief": "Standard · Twin landing. Curve the approach around three sides of a bay and bring the output across its mouth on a short second stage. This plinth shows how the two stages multiply to 221 forward turns for every fifteen at the handle.\n\nDeliver 221/15 within 104 × 88 pegs and 8 gears. Mesh at least 6 wheels in 5 or more tooth sizes. Turn corners at 2 or more pegs and transmit across at least 1 shared working axle. Leave at least 9/100 drive distance from every exhibit, meeting its distance limit too.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs machines/a021.json.",
+  "acceptance": "ACCEPTED for machines/a021.json under the standard rules. Deliver 221/15 within 104 × 88 pegs and 8 gears. Mesh at least 6 wheels in 5 or more tooth sizes. Turn corners at 2 or more pegs and transmit across at least 1 shared working axle. Leave at least 9/100 drive distance from every exhibit, meeting its distance limit too. Every gear belongs to a shortest drive route.",
+  "points": 3,
   "slot_path": "machines/a021.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -12,6 +12,29 @@
     "max_height": 88,
     "max_gears": 8,
     "target_num": 221,
-    "target_den": 15
+    "target_den": 15,
+    "quality": {
+      "min_engaged": 6,
+      "min_sizes": 5,
+      "min_corners": 2,
+      "min_shared": 1,
+      "min_distance": 9
+    }
+  },
+  "detail": {
+    "summary": "Curve the approach around three sides of a bay and bring the output across its mouth on a short second stage. This plinth shows how the two stages multiply to 221 forward turns for every fifteen at the handle.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 15,
+      "model": "standard",
+      "why": "Factor two stages, place their shared axle and iterate on clearance across the turns."
+    },
+    "preview": "thumbs/slot-a021.svg",
+    "needs": [
+      "Deliver 221/15 within 104 × 88 pegs and 8 gears.",
+      "Mesh at least 6 wheels in 5 or more tooth sizes.",
+      "Turn corners at 2 or more pegs and transmit across at least 1 shared working axle.",
+      "Leave at least 9/100 drive distance from every exhibit, meeting its distance limit too."
+    ]
   }
 }

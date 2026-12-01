@@ -5,7 +5,7 @@ import { closeSync, constants, fstatSync, openSync, readFileSync, readSync, read
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { decodeUtf8, finish, summary } from './lib/common.mjs';
+import { decodeUtf8, finish, readBoundedFile, summary } from './lib/common.mjs';
 import { parseStrictJson } from './lib/strict-json.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -71,7 +71,8 @@ function gcd(a, b) {
 }
 
 export function validateSpec(spec) {
-  if (!exactKeys(spec, ['max_width', 'max_height', 'max_gears', 'target_num', 'target_den'])) {
+  const fields = ['max_width', 'max_height', 'max_gears', 'target_num', 'target_den'];
+  if (!exactKeys(spec, fields) && !exactKeys(spec, [...fields, 'quality'])) {
     return 'item spec needs exactly max_width, max_height, max_gears, target_num and target_den';
   }
   if (!integer(spec.max_width, 4, LIMITS.board) || !integer(spec.max_height, 4, LIMITS.board)
@@ -79,6 +80,13 @@ export function validateSpec(spec) {
   const { target_num: num, target_den: den } = spec;
   if (!integer(num, -2147483647, 2147483647) || num === 0 || !integer(den, 1, 2147483647)
     || gcd(BigInt(num), BigInt(den)) !== 1n) return 'item spec target must be a reduced nonzero signed fraction';
+  if (spec.quality !== undefined) {
+    const q = spec.quality;
+    if (!exactKeys(q, ['min_engaged', 'min_sizes', 'min_corners', 'min_shared', 'min_distance'])
+      || !integer(q.min_engaged, 2, spec.max_gears) || !integer(q.min_sizes, 1, spec.max_gears)
+      || !integer(q.min_corners, 0, spec.max_gears) || !integer(q.min_shared, 0, spec.max_gears >> 1)
+      || !integer(q.min_distance, 1, 100)) return 'item spec has invalid quality limits';
+  }
   return null;
 }
 
@@ -263,6 +271,132 @@ export function fingerprint(machine) {
   return best;
 }
 
+// Use only wheels in real contacts. Up to 16 wheels, 120 meshes and 120
+// center distances. All four measurements ignore passive port caps.
+export function driveProfile({ gears, meshes }) {
+  const bearings = gears.map(() => new Set());
+  for (const [a, b] of meshes) {
+    const axis = gears[a].x === gears[b].x ? 'v' : 'h';
+    bearings[a].add(axis);
+    bearings[b].add(axis);
+  }
+  const wheels = gears.filter((_, i) => bearings[i].size);
+  const pegs = new Map();
+  for (const [i, gear] of gears.entries()) {
+    if (!bearings[i].size) continue;
+    const key = gear.x + ',' + gear.y;
+    const peg = pegs.get(key) ?? { axes: new Set(), wheels: 0, contacts: 0 };
+    for (const axis of bearings[i]) peg.axes.add(axis);
+    peg.wheels++;
+    pegs.set(key, peg);
+  }
+  for (const pair of meshes) for (const i of pair) {
+    const gear = gears[i];
+    pegs.get(gear.x + ',' + gear.y).contacts++;
+  }
+  const shapes = new Map();
+  let corners = 0, shared = 0;
+  for (const peg of pegs.values()) {
+    if (peg.axes.size === 2) corners++;
+    if (peg.wheels === 2) shared++;
+    const key = [peg.axes.size, peg.wheels, peg.contacts].join('/');
+    shapes.set(key, (shapes.get(key) ?? 0) + 1);
+  }
+  const teeth = wheels.map(g => g.teeth);
+  const spans = [];
+  for (const [i, a] of wheels.entries()) {
+    for (let j = 0; j < i; j++) spans.push(Math.hypot(a.x - wheels[j].x, a.y - wheels[j].y));
+  }
+  const normalize = values => {
+    const max = Math.max(...values);
+    return values.map(value => value / max).sort((a, b) => a - b);
+  };
+  // For a simple train, recover its chain from physical links, independent
+  // of array order and drive ports. Branches are compared by the peg profile.
+  const neighbors = gears.map(() => []);
+  function link(i, j) { neighbors[i].push(j); neighbors[j].push(i); }
+  for (const [i, j] of meshes) link(i, j);
+  for (let i = 0; i < gears.length; i++) for (let j = 0; j < i; j++) {
+    if (bearings[i].size && bearings[j].size && gears[i].x === gears[j].x && gears[i].y === gears[j].y) link(i, j);
+  }
+  let route = null, wheelOrder = null;
+  const end = neighbors.findIndex(edges => edges.length === 1);
+  if (end >= 0 && neighbors.every(edges => edges.length <= 2)) {
+    route = [];
+    wheelOrder = [];
+    let previous = -1, here = end;
+    while (route.length < wheels.length) {
+      wheelOrder.push(gears[here].teeth);
+      const next = neighbors[here].find(i => i !== previous);
+      if (next === undefined) break;
+      const a = gears[here], b = gears[next];
+      route.push(a.layer !== b.layer ? 4 : b.x > a.x ? 0 : b.y > a.y ? 1 : b.x < a.x ? 2 : 3);
+      previous = here;
+      here = next;
+    }
+  }
+  return { engaged: wheels.length, sizes: new Set(teeth).size, corners, shared,
+    pegs: pegs.size, route, wheelOrder, shapes, teeth: normalize(teeth), spans: normalize(spans) };
+}
+
+// Compare local drive structure and two scale-free distributions. Sampling
+// 32 fixed quantiles bounds each comparison independent of the layout.
+export function driveDistance(a, b) {
+  let common = 0;
+  for (const [shape, count] of a.shapes) common += Math.min(count, b.shapes.get(shape) ?? 0);
+  const topology = 1 - common / Math.max(a.pegs, b.pegs);
+  function difference(left, right) {
+    let sum = 0;
+    for (let i = 0; i < 32; i++) {
+      const q = (i + 0.5) / 32;
+      sum += Math.abs(left[Math.floor(q * left.length)] - right[Math.floor(q * right.length)]);
+    }
+    return sum / 32;
+  }
+  let routing = topology, oneWheelEdit = false;
+  if (a.route && b.route) {
+    const length = Math.max(a.route.length, b.route.length);
+    routing = 1;
+    for (const reversed of [false, true]) {
+      const path = reversed ? a.route.toReversed() : a.route;
+      const teeth = reversed ? a.wheelOrder.toReversed() : a.wheelOrder;
+      for (const reverseB of [false, true]) {
+        const other = reverseB ? b.route.toReversed() : b.route;
+        const sizes = reverseB ? b.wheelOrder.toReversed() : b.wheelOrder;
+        let sizeError = Math.abs(teeth.length - sizes.length);
+        const proportions = new Map();
+        for (let i = 0; i < Math.min(teeth.length, sizes.length); i++) {
+          sizeError += Math.abs(teeth[i] - sizes[i]) / Math.max(teeth[i], sizes[i]);
+          const proportion = teeth[i] / sizes[i];
+          proportions.set(proportion, (proportions.get(proportion) ?? 0) + 1);
+        }
+        sizeError /= length + 1;
+        for (const sign of [-1, 1]) for (let turn = 0; turn < 4; turn++) {
+          let misses = Math.abs(path.length - other.length);
+          for (let i = 0; i < Math.min(path.length, other.length); i++) {
+            const direction = path[i] === 4 ? 4 : (4 + sign * path[i] + turn) % 4;
+            if (direction !== other[i]) misses++;
+          }
+          if (!misses && Math.max(...proportions.values()) >= teeth.length - 1) oneWheelEdit = true;
+          routing = Math.min(routing, (misses / length + sizeError) / 2);
+        }
+      }
+    }
+  } else if (a.route || b.route) routing = 1;
+  const score = 25 * topology + 45 * routing + 15 * difference(a.teeth, b.teeth) + 15 * difference(a.spans, b.spans);
+  return oneWheelEdit ? Math.min(2, score) : score;
+}
+
+const measures = { engaged: 'meshing wheels', sizes: 'engaged tooth sizes',
+  corners: 'pegs turning a corner', shared: 'shared working axles' };
+
+function floorFailure(profile, quality) {
+  for (const [key, label] of Object.entries(measures)) {
+    const min = quality['min_' + key];
+    if (profile[key] < min) return `${profile[key]} ${label}, this slot needs at least ${min} (add ${min - profile[key]})`;
+  }
+}
+
 export function checkGear(text, { expectedId, spec, existing = [] } = {}) {
   if (spec === undefined) return { ok: false, errors: ['item spec is required'], stats: null };
   const result = inspectMachine(text, { expectedId, spec });
@@ -270,7 +404,25 @@ export function checkGear(text, { expectedId, spec, existing = [] } = {}) {
   if (existing.length > MAX_SLOTS) return { ok: false, errors: ['catalogue is too large to verify'], stats: null };
   const key = fingerprint(result.machine);
   const duplicate = existing.find((entry) => entry.key === key);
-  if (duplicate) return { ok: false, errors: [`this machine copies ${duplicate.name}; design a different train`], stats: null };
+  if (duplicate) {
+    const minimum = Math.max(spec.quality?.min_distance ?? 0, duplicate.minDistance ?? 0);
+    const detail = minimum ? ` (distance 0, need at least ${minimum})` : '';
+    return { ok: false, errors: [`this machine copies ${duplicate.name}${detail}; design a different train`], stats: null };
+  }
+  if (spec.quality) {
+    const profile = driveProfile(result.machine);
+    let reason = floorFailure(profile, spec.quality);
+    if (!reason) for (const peer of existing) {
+      if (!peer.profile) throw new Error('catalogue comparison needs a drive profile');
+      const distance = driveDistance(profile, peer.profile);
+      const minimum = Math.max(spec.quality.min_distance, peer.minDistance ?? 0);
+      if (distance < minimum) {
+        reason = `distance to ${peer.name} is ${(Math.floor(distance * 100) / 100).toFixed(2)} of 100, need at least ${minimum}; change the route, stage layout or wheel proportions`;
+        break;
+      }
+    }
+    if (reason) return { ok: false, errors: [reason], stats: null };
+  }
   return result;
 }
 
@@ -278,7 +430,7 @@ export function loadSpec(dir, id) {
   if (typeof id !== 'string' || !ID.test(id)) throw new Error('invalid item id; use a001 to a120');
   let item;
   try {
-    const decoded = decodeUtf8(readFileSync(join(dir, `${id}.json`)));
+    const decoded = decodeUtf8(readBoundedFile(join(dir, `${id}.json`), 16384));
     if (decoded.reason) throw new Error(decoded.reason);
     item = parseStrictJson(decoded.text, { integersOnly: true });
   } catch (error) {
@@ -289,6 +441,7 @@ export function loadSpec(dir, id) {
   }
   const invalid = validateSpec(item.spec);
   if (invalid) throw new Error(`desk/items/${id}.json: ${invalid}`);
+  if (!item.spec.quality) throw new Error(`desk/items/${id}.json needs quality limits`);
   return item.spec;
 }
 
@@ -313,7 +466,22 @@ export function readMachineText(path) {
   }
 }
 
-export function loadExistingKeys(dir, { skipName, specsDir } = {}) {
+function legacyIds(specsDir) {
+  const bytes = readBoundedFile(join(specsDir, '..', 'legacy.json'), 4096);
+  const decoded = decodeUtf8(bytes);
+  if (decoded.reason) throw new Error(decoded.reason);
+  let ids;
+  try {
+    ids = parseStrictJson(decoded.text, { maxDepth: 1 });
+  } catch (error) {
+    throw new Error('invalid desk/legacy.json: ' + error.message);
+  }
+  if (!Array.isArray(ids) || ids.length > MAX_SLOTS || !ids.every(id => typeof id === 'string' && ID.test(id))
+    || new Set(ids).size !== ids.length) throw new Error('invalid desk/legacy.json');
+  return new Set(ids);
+}
+
+export function loadExistingKeys(dir, { skipName, specsDir, legacy = specsDir ? legacyIds(specsDir) : new Set() } = {}) {
   // This directory is from the base branch. Only the 120 legal slot names
   // can participate; a damaged merged entry stops the check, never weakens it.
   return readdirSync(dir).filter((name) => name !== skipName && machineFile(name)).sort().map((name) => {
@@ -321,7 +489,11 @@ export function loadExistingKeys(dir, { skipName, specsDir } = {}) {
     const spec = specsDir ? loadSpec(specsDir, expectedId) : undefined;
     const result = inspectMachine(readMachineText(join(dir, name)), { expectedId, spec });
     if (!result.ok) throw new Error(`cannot compare machines/${name}: ${result.errors[0]}`);
-    return { name, key: fingerprint(result.machine) };
+    const profile = driveProfile(result.machine);
+    const quality = legacy.has(expectedId) ? undefined : spec?.quality;
+    const reason = quality && floorFailure(profile, quality);
+    if (reason) throw new Error(`cannot compare machines/${name}: ${reason}`);
+    return { name, key: fingerprint(result.machine), profile, minDistance: quality?.min_distance };
   });
 }
 
@@ -334,8 +506,14 @@ export function checkSlot({ text, itemId, specsDir, existingDir, skipName }) {
   const verdict = { stage: 'gear', accepted: false, item_id: itemId };
   try {
     const spec = loadSpec(specsDir, itemId);
-    const existing = loadExistingKeys(existingDir, { skipName, specsDir });
-    const result = checkGear(text, { expectedId: itemId, spec, existing });
+    const legacy = legacyIds(specsDir);
+    const existing = loadExistingKeys(existingDir, { skipName, specsDir, legacy });
+    // Only a readback of a previously installed machine may use its old floor.
+    // A gated addition never supplies skipName, even for a retired slot ID.
+    const historical = skipName === itemId + '.json' && legacy.has(itemId)
+      && text === readMachineText(join(existingDir, skipName));
+    const { quality, ...mechanics } = spec;
+    const result = checkGear(text, { expectedId: itemId, spec: historical ? mechanics : spec, existing });
     if (!result.ok) return { ...verdict, reason: result.errors[0] };
     return { ...verdict, accepted: true, summary: statsSummary(itemId, result.stats), stats: result.stats };
   } catch (error) {

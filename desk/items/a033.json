@@ -1,9 +1,9 @@
 {
   "item_id": "a033",
-  "title": "Three-stage drive",
-  "brief": "Design an original machine for machines/a033.json. The output must turn at exactly 2431/105 as fast as the input, in the opposite direction.\n\nUse at most 16 gears on a 160 by 160 peg board. Split the target into at least three meshing stages. A shared axle can change the active layer.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a033.json.",
-  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
-  "points": 30,
+  "title": "The winding walk",
+  "brief": "Showcase · The winding walk. Wind the first stage to one side and carry the final row back underneath it with room for the faster output hub. Trace the upper and lower runs separately to show where 2431 reverse turns emerge from 105 input turns.\n\nDeliver -2431/105 within 160 × 160 pegs and 16 gears. Mesh at least 10 wheels in 7 or more tooth sizes. Turn corners at 4 or more pegs and transmit across at least 2 shared working axles. Leave at least 12/100 drive distance from every exhibit, meeting its distance limit too.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs machines/a033.json.",
+  "acceptance": "ACCEPTED for machines/a033.json under the showcase rules. Deliver -2431/105 within 160 × 160 pegs and 16 gears. Mesh at least 10 wheels in 7 or more tooth sizes. Turn corners at 4 or more pegs and transmit across at least 2 shared working axles. Leave at least 12/100 drive distance from every exhibit, meeting its distance limit too. Every gear belongs to a shortest drive route.",
+  "points": 6,
   "slot_path": "machines/a033.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -12,6 +12,29 @@
     "max_height": 160,
     "max_gears": 16,
     "target_num": -2431,
-    "target_den": 105
+    "target_den": 105,
+    "quality": {
+      "min_engaged": 10,
+      "min_sizes": 7,
+      "min_corners": 4,
+      "min_shared": 2,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Wind the first stage to one side and carry the final row back underneath it with room for the faster output hub. Trace the upper and lower runs separately to show where 2431 reverse turns emerge from 105 input turns.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Plan three stages, clear returning wheels on both layers and compare several route shapes."
+    },
+    "preview": "thumbs/slot-a033.svg",
+    "needs": [
+      "Deliver -2431/105 within 160 × 160 pegs and 16 gears.",
+      "Mesh at least 10 wheels in 7 or more tooth sizes.",
+      "Turn corners at 4 or more pegs and transmit across at least 2 shared working axles.",
+      "Leave at least 12/100 drive distance from every exhibit, meeting its distance limit too."
+    ]
   }
 }

@@ -37,7 +37,8 @@ const GOOD_MACHINE = {
 const A002_ITEM = {
   item_id: 'a002',
   slot_path: 'machines/a002.json',
-  spec: { max_width: 20, max_height: 20, max_gears: 2, target_num: -2, target_den: 1 },
+  spec: { max_width: 20, max_height: 20, max_gears: 2, target_num: -2, target_den: 1,
+    quality: { min_engaged: 2, min_sizes: 1, min_corners: 0, min_shared: 0, min_distance: 1 } },
 };
 
 function makeRepo(prChange, proj = project) {
@@ -88,6 +89,7 @@ function runRest({ root, scratch }, gateStatus, { existing, specs } = {}) {
   const baseSpecs = join(root, 'base-specs');
   mkdirSync(baseMachines, { recursive: true });
   mkdirSync(baseSpecs, { recursive: true });
+  writeFileSync(join(root,'legacy.json'), '[]');
   for (const [name, text] of Object.entries(existing ?? { 'a001.json': JSON.stringify(BASE_MACHINE) })) {
     writeFileSync(join(baseMachines, name), text);
   }

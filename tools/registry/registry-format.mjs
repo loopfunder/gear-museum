@@ -23,6 +23,7 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeThumbs } from '../make-thumbs.mjs';
 import { inspectMachine, readMachineText } from '../desk-check/gear.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -32,7 +33,8 @@ export function authorFrom(record) {
 }
 
 // entries: [{ file: 'a001.json', text, email, name, message }] -> { index, skipped }
-export function buildMachinesIndex(entries) {
+export function buildMachinesIndex(entries, items = [], reserved = []) {
+  const byId = new Map(items.map(item => [item.item_id, item]));
   const machines = [];
   const skipped = [];
   for (const entry of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
@@ -42,16 +44,22 @@ export function buildMachinesIndex(entries) {
       skipped.push({ file: entry.file, reason: result.errors[0] });
       continue;
     }
-    const seed = /^a00[123]$/.test(id);
+    const seed = reserved.includes(id) || /^a00[123]$/.test(id);
+    const item = byId.get(id);
     machines.push({
       ...result.machine,
       author: authorFrom(entry) ?? (seed ? 'Loopfunder' : 'unknown'),
       ...result.stats,
+      preview: `thumbs/${id}.svg`,
+      tier: item?.detail.tier,
       rates: result.rates,
       phase_quarters: result.phase_quarters,
     });
   }
-  return { index: { version: 1, generated_by: 'tools/registry/build-machines-index.mjs', machines }, skipped };
+  const filled = new Set(machines.map(m => m.id));
+  const open_slots = items.filter(item => !filled.has(item.item_id) && !reserved.includes(item.item_id))
+    .map(({item_id, title, detail}) => ({id: item_id, title, ...detail}));
+  return { index: { version: 1, generated_by: 'tools/registry/build-machines-index.mjs', machines, open_slots }, skipped };
 }
 
 export function serialize(index) {
@@ -67,7 +75,12 @@ export function main() {
   const files = readdirSync(dir).filter((f) => /^a(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120)\.json$/.test(f));
   const includeHistory = !process.argv.includes('--without-history');
   const entries = files.map((file) => ({ file, text: readMachineText(join(dir, file)), ...(includeHistory ? addedBy(file) : {}) }));
-  const { index, skipped } = buildMachinesIndex(entries);
+  const itemsDir = join(ROOT, 'desk/items');
+  const items = readdirSync(itemsDir).filter(name => /^a\d{3}\.json$/.test(name)).sort()
+    .map(name => JSON.parse(readFileSync(join(itemsDir, name), 'utf8')));
+  const reserved = JSON.parse(readFileSync(join(ROOT, 'desk/kit.json'), 'utf8')).seedIds;
+  const { index, skipped } = buildMachinesIndex(entries, items, reserved);
+  makeThumbs(ROOT, process.argv.includes('--check'));
   for (const s of skipped) console.log(`skipped ${s.file}: ${s.reason}`);
   const next = serialize(index);
   const target = join(dir, 'index.json');

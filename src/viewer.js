@@ -27,6 +27,20 @@ export function describe(machine) {
   return `Input gear ${input + 1} turns output gear ${output + 1} into the ${direction} direction, at ${speed} times its speed. ${gearText} Gears on the same peg share an axle. Meshing pairs: ${contacts}.`;
 }
 
+export function exhibitNote(machine) {
+  const { gears, meshes, rates } = machine;
+  const shared = gears.length - machine.axle_count;
+  const loops = meshes.length + shared - gears.length + 1;
+  const value = rate => { const [n,d] = rate.split('/').map(Number); return Math.abs(n / d); };
+  const fastest = rates.reduce((best, rate, i) => value(rate) > value(rates[best]) ? i : best, 0);
+  const peg = gears[fastest];
+  let route;
+  if (loops) route = 'The drive splits and rejoins. Follow either shortest route and the two sides arrive at the same speed.';
+  else if (shared) route = `Motion passes between layers at ${shared === 1 ? 'one working axle' : shared + ' working axles'}. Isolate a layer to trace each stage.`;
+  else route = 'Trace the train on one layer. The middle wheels steer the route while the first and last set the output speed.';
+  return `${route} Watch wheel ${fastest + 1} at peg (${peg.x}, ${peg.y}). Its ${peg.teeth} teeth turn at ${rates[fastest].replace('-', '')} times the input speed, the fastest pace in this train.`;
+}
+
 function gearOutline(teeth) {
   const radius = teeth / 2;
   const path = new Path2D();

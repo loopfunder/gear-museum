@@ -13,6 +13,10 @@ import { evaluateGate } from '../tools/desk-check/gate.mjs';
 
 const fullBoard = { max_width: 160, max_height: 160, max_gears: 16 };
 const target = (n, d = 1) => ({ ...fullBoard, target_num: n, target_den: d });
+// Physical-limit fixtures intentionally use the smallest configurable quality floor.
+const fixtureSpec = n => ({ ...target(n), quality: {
+  min_engaged: 2, min_sizes: 1, min_corners: 0, min_shared: 0, min_distance: 1,
+} });
 const gear = (x, y, teeth, layer = 0) => ({ x, y, teeth, layer });
 const machine = (gears, meshes, output = gears.length - 1) =>
   ({ id: 'a004', title: 'A', gears, meshes, input: 0, output });
@@ -286,7 +290,7 @@ test('a passive wheel on a drive port does not distinguish two exhibited drives'
 test('trusted item loading rejects ambiguous keys, rounded limits and undecodable bytes', t => {
   const dir = scratch(t);
   const path = join(dir,'a004.json');
-  const raw = encode({ item_id:'a004', slot_path:'machines/a004.json', spec: target(-2) });
+  const raw = encode({ item_id:'a004', slot_path:'machines/a004.json', spec: fixtureSpec(-2) });
   for (const bad of [raw.replace('"max_width":160','"max_width":4,"max_width":160'),
     raw.replace('"target_num":-2','"target_num":-2.00000000000000000001'),
     Buffer.concat([Buffer.from('{"brief":"'), Buffer.from([0xff]), Buffer.from('",'+raw.slice(1))])]) {
@@ -294,18 +298,21 @@ test('trusted item loading rejects ambiguous keys, rounded limits and undecodabl
     assert.throws(() => loadSpec(dir,'a004'));
   }
   writeFileSync(path,raw);
-  assert.deepEqual(loadSpec(dir,'a004'),target(-2));
+  assert.deepEqual(loadSpec(dir,'a004'),fixtureSpec(-2));
 });
 
 test('the slot verdict refuses a merged comparison entry outside its own item limits', t => {
   const dir = scratch(t);
   const existingDir = join(dir,'machines');
   mkdirSync(existingDir);
-  const specFile = (id,spec) => writeFileSync(join(dir,id+'.json'),encode({ item_id:id,slot_path:'machines/'+id+'.json',spec }));
-  specFile('a004',target(-2));
-  specFile('a001',target(1));
+  const specsDir = join(dir, 'items');
+  mkdirSync(specsDir);
+  writeFileSync(join(dir, 'legacy.json'), '[]');
+  const specFile = (id,spec) => writeFileSync(join(specsDir,id+'.json'),encode({ item_id:id,slot_path:'machines/'+id+'.json',spec }));
+  specFile('a004',fixtureSpec(-2));
+  specFile('a001',fixtureSpec(1));
   writeFileSync(join(existingDir,'a001.json'),encode({ ...pair(),id:'a001',gears:[gear(16,16,12),gear(25,16,6)] }));
-  const result = checkSlot({ text: encode(pair()),itemId:'a004',specsDir:dir,existingDir });
+  const result = checkSlot({ text: encode(pair()),itemId:'a004',specsDir,existingDir });
   assert.equal(result.accepted,false);
   assert.match(result.reason,/a001/);
 });
@@ -345,6 +352,7 @@ test('the CLI judges full-size machines with a full comparison catalogue and bou
   const existing = join(root, 'machines');
   mkdirSync(specs);
   mkdirSync(existing);
+  writeFileSync(join(root, 'legacy.json'), '[]');
   const file = join(root, 'submission.json');
   const gate = join(root, 'gate.json');
   writeFileSync(gate, encode({ kind:'add', path:'machines/a120.json', item_id:'a120', file:'submission.json' }));
@@ -355,11 +363,13 @@ test('the CLI judges full-size machines with a full comparison catalogue and bou
     for (let j = 1; j < 16; j++) {
       const last = gears.at(-1);
       const teeth = j <= 7 && ((i >> (j-1)) & 1) ? 6 : 4;
-      gears.push(gear(last.x + (last.teeth + teeth) / 2, 4, teeth));
+      const span = (last.teeth + teeth) / 2;
+      const vertical = i === 120 && j % 2 === 0;
+      gears.push(gear(last.x + (vertical ? 0 : span), last.y + (vertical ? span : 0), teeth));
       meshes.push([j-1,j]);
     }
     const m = { ...machine(gears,meshes), id };
-    writeFileSync(join(specs,id+'.json'),encode({ item_id:id, slot_path:'machines/'+id+'.json', spec:target(-2) }));
+    writeFileSync(join(specs,id+'.json'),encode({ item_id:id, slot_path:'machines/'+id+'.json', spec:fixtureSpec(-2) }));
     writeFileSync(i === 120 ? file : join(existing,id+'.json'),encode(m).padEnd(4096));
   }
   const script = fileURLToPath(new URL('../tools/desk-check/gear.mjs',import.meta.url));

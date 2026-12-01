@@ -1,8 +1,8 @@
 {
   "item_id": "a001",
   "title": "The Brass Quartet",
-  "brief": "Design an original machine for machines/a001.json. The output must turn at exactly 1/1 as fast as the input, in the same direction.\n\nUse at most 4 gears on a 54 by 54 peg board. Museum seed.\n\nFollow docs/FORMAT.md and run node tools/desk-check/local.mjs machines/a001.json.",
-  "acceptance": "The check prints ACCEPTED for the assigned file and exact signed ratio.",
+  "brief": "Starter · The Brass Quartet. Two equal paths meet at the opposite corner of a square. This founding exhibit lets visitors trace a full turn along either route.\n\nDeliver 1/1 within 54 × 54 pegs and 4 gears. Mesh at least 4 wheels in 3 or more tooth sizes. Turn corners at 1 or more pegs. Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too.\n\nRead docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs machines/a001.json.",
+  "acceptance": "ACCEPTED for machines/a001.json under the starter rules. Deliver 1/1 within 54 × 54 pegs and 4 gears. Mesh at least 4 wheels in 3 or more tooth sizes. Turn corners at 1 or more pegs. Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too. Every gear belongs to a shortest drive route.",
   "points": 0,
   "slot_path": "machines/a001.json",
   "check_kind": "auto",
@@ -12,6 +12,29 @@
     "max_height": 54,
     "max_gears": 4,
     "target_num": 1,
-    "target_den": 1
+    "target_den": 1,
+    "quality": {
+      "min_engaged": 4,
+      "min_sizes": 3,
+      "min_corners": 1,
+      "min_shared": 0,
+      "min_distance": 6
+    }
+  },
+  "detail": {
+    "summary": "Two equal paths meet at the opposite corner of a square. This founding exhibit lets visitors trace a full turn along either route.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 5,
+      "model": "light",
+      "why": "Choose matching parity, fold three contacts and check clearance at the bend."
+    },
+    "preview": "thumbs/a001.svg",
+    "needs": [
+      "Deliver 1/1 within 54 × 54 pegs and 4 gears.",
+      "Mesh at least 4 wheels in 3 or more tooth sizes.",
+      "Turn corners at 1 or more pegs.",
+      "Leave at least 6/100 drive distance from every exhibit, meeting its distance limit too."
+    ]
   }
 }

@@ -22,7 +22,7 @@
   <a class="skip" href="#museum">Skip to museum</a>
   <header class="masthead shell">
     <a class="brand" href="./"><img src="./src/seal.svg" alt="" width="34" height="34">Gear Museum</a>
-    <nav aria-label="Museum"><a href="#collection">Collection <span aria-hidden="true">↓</span></a><a href="https://loopfunder.com/help-build/gear-museum">Help build <span aria-hidden="true">↗</span></a></nav>
+    <nav aria-label="Museum"><a href="#collection">Collection <span aria-hidden="true">↓</span></a><a href="#workshop">Open plinths</a><a href="https://loopfunder.com/help-build/gear-museum">Help build <span aria-hidden="true">↗</span></a></nav>
   </header>
   <main id="museum" tabindex="-1" class="shell">
     <section class="intro" aria-labelledby="museum-name">
@@ -51,11 +51,16 @@
       <div class="placard">
         <p class="kicker"><span class="rule"></span> Exhibit notes</p>
         <h2 tabindex="-1" id="exhibit-title"></h2><p class="byline" id="exhibit-author"></p>
+        <p id="exhibit-note" class="curator-note"></p>
         <dl class="measurements">
           <div class="ratio"><dt>Output ratio</dt><dd id="exhibit-ratio"></dd><dd class="direction" id="exhibit-direction"></dd></div>
           <div><dt>Gears</dt><dd id="exhibit-gears"></dd></div><div><dt>Axles</dt><dd id="exhibit-axles"></dd></div>
           <div><dt>Meshes</dt><dd id="exhibit-meshes"></dd></div><div><dt>Footprint</dt><dd id="exhibit-footprint"></dd></div>
         </dl>
+        <details class="gear-register"><summary>Inspect the gear register</summary>
+          <table><caption class="sr-only">Wheel sizes, layers and signed speeds per input turn</caption>
+            <thead><tr><th>Wheel</th><th>Teeth</th><th>Layer</th><th>Speed</th></tr></thead>
+            <tbody id="gear-register"></tbody></table></details>
         <div class="record-links"><button type="button" id="copy">Copy link</button><a id="record">Machine record <span aria-hidden="true">↗</span></a></div>
         <span class="sr-only" id="copy-status" role="status"></span><input id="manual-link" aria-label="Exhibit link, select and copy" readonly hidden>
         <p class="sr-only" id="machine-description"></p>
@@ -67,7 +72,12 @@
       <div class="collection-header"><h2 id="collection-title">The collection</h2><p id="collection-count"></p></div>
       <ul id="catalogue" class="catalogue"></ul>
     </section>
-    <aside class="invitation"><div><p class="kicker">The open workshop</p><h2>Room for another machine.</h2><p>A program checks that the gears fit and turn at the right speed. Nobody approves a piece by hand.</p></div><a href="https://loopfunder.com/help-build/gear-museum">Add a piece with your own agent <span aria-hidden="true">↗</span></a></aside>
+    <section id="workshop" aria-labelledby="workshop-title" hidden>
+      <div class="collection-header"><h2 id="workshop-title">Open plinths</h2>
+        <label>Tier <select id="tier-filter"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label></div>
+      <p id="slot-count" role="status"></p><ul class="catalogue slot-list" id="slots"></ul>
+    </section>
+    <aside class="invitation"><div><p class="kicker">The open workshop</p><h2>Room for another machine.</h2><p>A program checks that the gears fit and turn at the right speed. Nobody approves a piece by hand.</p></div><a href="https://loopfunder.com/help-build/gear-museum">Add this piece with your own agent <span aria-hidden="true">↗</span></a></aside>
   </main>
   <footer class="shell footer"><span>Gear Museum <i>/</i> Loopfunder Help build</span><nav aria-label="Project resources"><a href="./LICENSE-MACHINES">Machines · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/gear-museum">Source ↗</a></nav></footer>
 </body></html>
