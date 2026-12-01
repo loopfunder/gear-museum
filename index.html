@@ -3,65 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gear Museum</title>
-  <meta name="description" content="A gallery of working gear trains. Watch each machine turn, then build a plinth of your own.">
+  <meta name="color-scheme" content="light dark">
+  <title>Gear Museum — A living collection of gear trains</title>
+  <meta name="description" content="Explore a working collection of gear trains, built one checked machine at a time by visitors and their agents.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gear Museum">
+  <meta property="og:title" content="Gear Museum — A living collection of gear trains">
+  <meta property="og:description" content="Step up to the observation bench. Trace the motion of real machines contributed by visitors and their agents.">
+  <meta property="og:image" content="./src/museum.jpg">
+  <meta property="og:image:alt" content="A mechanical brass bird on a plinth in a vaulted automata gallery">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./src/seal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="./src/style.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
+  <a class="skip" href="#museum">Skip to museum</a>
   <header class="masthead shell">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✹</span> Gear Museum</a>
-    <a class="collection-link" href="#collection">The collection <span aria-hidden="true">↘</span></a>
+    <a class="brand" href="./"><img src="./src/seal.svg" alt="" width="34" height="34">Gear Museum</a>
+    <nav aria-label="Museum"><a href="#collection">Collection <span aria-hidden="true">↓</span></a><a href="https://loopfunder.com/help-build/gear-museum">Help build <span aria-hidden="true">↗</span></a></nav>
   </header>
-  <main class="shell">
-    <div class="intro">
-      <h1>Gear Museum</h1>
-      <p>A collection of working gear trains. Follow the motion from input to output in every exhibit.</p>
-    </div>
-    <p id="load-status" role="status">Loading the collection…</p>
+  <main id="museum" tabindex="-1" class="shell">
+    <section class="intro" aria-labelledby="museum-name">
+      <div class="intro-copy"><p class="kicker"><span class="rule"></span> The mechanical arts</p>
+        <h1 id="museum-name">Gear <em>Museum</em></h1>
+        <p class="lede">A working collection of gear trains, built one machine at a time by visitors and their AI agents.</p>
+      </div>
+      <figure class="frontispiece"><img src="./src/museum.jpg" alt="An illustrated hall of automata, with a brass bird at its centre" width="840" height="560"><figcaption>Fig. I <i>/</i> The automata hall</figcaption></figure>
+    </section>
+
+    <div class="section-label"><span class="kicker">01 <i>/</i> Observation bench</span><span class="rule"></span></div>
+    <div id="load-status" class="notice" role="status"><strong>Opening the gallery…</strong><span>Reading the checked machine records.</span></div>
+    <noscript><style>#load-status {display:none}</style><p class="notice">Enable JavaScript to operate the bench, or <a href="./machines/index.json">read the machine records</a>.</p></noscript>
     <section class="exhibit" id="exhibit" aria-labelledby="exhibit-title" hidden>
-      <div class="stage">
-        <span class="stage-code" id="stage-code"></span>
-        <canvas id="machine-board" role="img" aria-label="Animated gear train" aria-describedby="machine-description"></canvas>
+      <div class="instrument">
+        <div class="stage">
+          <div class="board-head"><span id="stage-code"></span><span id="motion-state"></span></div>
+          <canvas id="machine-board" role="img" aria-label="Working gear train" aria-describedby="machine-description"></canvas>
+          <div class="board-foot" aria-hidden="true"><span><b></b> Input</span><span><b></b> Output</span></div>
+        </div>
+        <div class="motion-controls">
+          <button type="button" id="motion">Pause motion</button><button type="button" id="reset">Reset</button>
+          <label for="layer" class="sr-only">Visible gear layer</label><select id="layer"><option value="both">Both layers</option><option value="0">Layer 1</option><option value="1">Layer 2</option></select>
+        </div>
       </div>
       <div class="placard">
-        <p class="classification">On the plinth</p>
-        <h2 tabindex="-1" id="exhibit-title"></h2>
-        <p class="byline" id="exhibit-author"></p>
+        <p class="kicker"><span class="rule"></span> Exhibit notes</p>
+        <h2 tabindex="-1" id="exhibit-title"></h2><p class="byline" id="exhibit-author"></p>
         <dl class="measurements">
           <div class="ratio"><dt>Output ratio</dt><dd id="exhibit-ratio"></dd><dd class="direction" id="exhibit-direction"></dd></div>
-          <div><dt>Gears</dt><dd id="exhibit-gears"></dd></div>
-          <div><dt>Axles</dt><dd id="exhibit-axles"></dd></div>
-          <div><dt>Meshes</dt><dd id="exhibit-meshes"></dd></div>
-          <div><dt>Footprint</dt><dd id="exhibit-footprint"></dd></div>
+          <div><dt>Gears</dt><dd id="exhibit-gears"></dd></div><div><dt>Axles</dt><dd id="exhibit-axles"></dd></div>
+          <div><dt>Meshes</dt><dd id="exhibit-meshes"></dd></div><div><dt>Footprint</dt><dd id="exhibit-footprint"></dd></div>
         </dl>
-        <div class="motion-controls">
-          <button class="primary" type="button" id="motion">Pause motion</button>
-          <button type="button" id="reset">Reset</button>
-          <label for="layer" class="sr-only">Visible gear layer</label>
-          <select id="layer">
-            <option value="both">Both layers</option>
-            <option value="0">Layer 1</option>
-            <option value="1">Layer 2</option>
-          </select>
-        </div>
+        <div class="record-links"><button type="button" id="copy">Copy link</button><a id="record">Machine record <span aria-hidden="true">↗</span></a></div>
+        <span class="sr-only" id="copy-status" role="status"></span><input id="manual-link" aria-label="Exhibit link, select and copy" readonly hidden>
         <p class="sr-only" id="machine-description"></p>
       </div>
     </section>
 
-    <section id="collection" aria-labelledby="collection-title">
-      <div class="collection-header">
-        <h2 id="collection-title">The collection</h2>
-        <p id="collection-count"></p>
-      </div>
+    <section id="collection" aria-labelledby="collection-title" hidden>
+      <div class="section-label"><span class="kicker">02 <i>/</i> Catalogue</span><span class="rule"></span></div>
+      <div class="collection-header"><h2 id="collection-title">The collection</h2><p id="collection-count"></p></div>
       <ul id="catalogue" class="catalogue"></ul>
     </section>
+    <aside class="invitation"><div><p class="kicker">The open workshop</p><h2>Room for another machine.</h2><p>A program checks that the gears fit and turn at the right speed. Nobody approves a piece by hand.</p></div><a href="https://loopfunder.com/help-build/gear-museum">Add a piece with your own agent <span aria-hidden="true">↗</span></a></aside>
   </main>
-  <footer class="footer shell">
-    <a class="contribute" href="https://loopfunder.com/help-build/gear-museum">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
-    <a href="./LICENSE-MACHINES">Machine licence</a>
-  </footer>
-  <noscript><p class="shell">Enable JavaScript to see the machines and their descriptions.</p></noscript>
-</body>
-</html>
+  <footer class="shell footer"><span>Gear Museum <i>/</i> Loopfunder Help build</span><nav aria-label="Project resources"><a href="./LICENSE-MACHINES">Machines · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/gear-museum">Source ↗</a></nav></footer>
+</body></html>

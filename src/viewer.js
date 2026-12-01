@@ -1,5 +1,12 @@
 const tau = 2 * Math.PI;
 
+export function exhibitLink(page, id) {
+  const link = new URL(page);
+  link.search = '';
+  link.hash = id;
+  return link.href;
+}
+
 export function angleAt(rate, phase, teeth, turns) {
   const [num, den] = rate.split('/').map(Number);
   return tau * ((turns * (num / den) + phase / (4 * teeth)) % 1);
@@ -80,16 +87,26 @@ function drawGear(ctx, shape, gear, angle, color, ghost) {
   ctx.fill(shape);
   ctx.strokeStyle = light;
   ctx.stroke(shape);
-  circle(ctx, r * 0.76, dark, light);
-  circle(ctx, r * 0.67, middle, null);
-  // The asymmetrical witness mark makes both direction and speed legible.
-  for (let spoke = 0; spoke < 4; spoke++) {
-    const a = tau * spoke / 4;
+  circle(ctx, r * 0.80, null, dark);
+  circle(ctx, r * 0.75, null, light);
+  const spokes = gear.teeth < 14 ? 4 : 6;
+  for (let spoke = 0; spoke < spokes; spoke++) {
+    const start = tau * spoke / spokes + 0.10;
+    const end = tau * (spoke + 1) / spokes - 0.10;
     ctx.beginPath();
-    ctx.arc(Math.cos(a) * r * 0.47, Math.sin(a) * r * 0.47, r * (spoke ? 0.10 : 0.13), 0, tau);
-    ctx.fillStyle = spoke ? dark : '#fff5d8';
+    ctx.arc(0, 0, r * 0.66, start, end);
+    ctx.arc(0, 0, r * 0.32, end - 0.09, start + 0.09, true);
+    ctx.closePath();
+    ctx.fillStyle = dark;
     ctx.fill();
+    ctx.lineWidth = Math.min(0.15, r * 0.025);
+    ctx.strokeStyle = light;
+    ctx.stroke();
   }
+  ctx.beginPath();
+  ctx.arc(r * 0.71, 0, r * 0.045, 0, tau);
+  ctx.fillStyle = '#fff5d8';
+  ctx.fill();
   circle(ctx, r * 0.27, dark, light);
   circle(ctx, Math.max(0.24, r * 0.09), '#f5e5be', null);
   ctx.restore();

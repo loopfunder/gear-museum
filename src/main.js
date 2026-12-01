@@ -1,4 +1,4 @@
-import { createDrawing, describe, selectExhibit } from './viewer.js';
+import { createDrawing, describe, exhibitLink, selectExhibit } from './viewer.js';
 
 const byId = id => document.getElementById(id);
 const showText = (id, text) => { byId(id).textContent = text; };
@@ -15,6 +15,7 @@ let turns = 0;
 let lastTick;
 let frame;
 let detailDraw;
+let activeId;
 const previewDraws = new Map();
 const visible = new Set();
 const cards = new Map();
@@ -37,6 +38,8 @@ function tick(now) {
 
 function syncMotion() {
   motion.textContent = animate ? 'Pause motion' : 'Play motion';
+  showText('motion-state', animate ? 'Running' : 'At rest');
+  motion.dataset.running = String(animate);
   if (frame !== undefined) cancelAnimationFrame(frame);
   lastTick = undefined;
   frame = animate && !document.hidden ? requestAnimationFrame(tick) : undefined;
@@ -59,12 +62,12 @@ function paintCard(machine) {
   const preview = make('div', 'card-preview');
   const canvas = make('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  preview.append(canvas);
+  preview.append(canvas, make('span', 'card-code', machine.id.toUpperCase()));
   const info = make('div', 'card-info');
   const title = make('span', 'card-title', machine.title);
   const meta = make('span', 'card-meta');
-  meta.append(make('span', '', `By ${machine.author}`), make('span', '', `${machine.gear_count} gears · ${machine.ratio}`));
-  info.append(title, meta);
+  meta.append(make('span', '', `${machine.gear_count} gears`), make('span', '', `${machine.ratio} ratio`));
+  info.append(title, make('span', 'card-author', `By ${machine.author}`), meta);
   link.append(preview, info);
   item.append(link);
   cards.set(machine.id, link);
@@ -84,6 +87,12 @@ function focusExhibit() {
 }
 
 function paintExhibit(machine) {
+  activeId = machine.id;
+  byId('record').href = `./machines/${activeId}.json`;
+  byId('manual-link').hidden = true;
+  showText('copy', 'Copy link');
+  showText('copy-status', '');
+  document.title = `${machine.title} · Gear Museum`;
   for (const [id, card] of cards) {
     if (id === machine.id) card.setAttribute('aria-current', 'true');
     else card.removeAttribute('aria-current');
@@ -113,16 +122,18 @@ async function load() {
     const { machines } = await response.json();
     if (!Array.isArray(machines)) throw new Error('invalid index');
     if (machines.length === 0) {
-      status.textContent = 'The collection is empty.';
+      status.replaceChildren(make('strong', '', 'The first plinth is waiting.'), make('span', '', 'There are no machines on display yet. The first checked contribution will appear here.'));
       return;
     }
     byId('catalogue').append(...machines.map(paintCard));
+    byId('collection').hidden = false;
     showText('collection-count', `${machines.length} ${machines.length === 1 ? 'machine' : 'machines'}`);
     status.hidden = true;
     paintExhibit(selectExhibit(machines, location.hash));
     if (cards.has(location.hash.slice(1))) focusExhibit();
+    else if (location.hash === '#collection') byId('collection').scrollIntoView();
     window.addEventListener('hashchange', () => {
-      if (location.hash === '#collection') return;
+      if (location.hash === '#collection' || location.hash === '#museum') return;
       paintExhibit(selectExhibit(machines, location.hash));
       if (cards.has(location.hash.slice(1))) focusExhibit();
     });
@@ -130,7 +141,9 @@ async function load() {
     syncMotion();
   } catch {
     status.hidden = false;
-    status.textContent = 'The collection could not be loaded. Reload the page to try again.';
+    const retry = make('button', '', 'Try again');
+    retry.addEventListener('click', () => location.reload());
+    status.replaceChildren(make('strong', '', 'The bench is unavailable.'), make('span', '', 'We could not read the catalogue.'), retry);
   }
 }
 
@@ -139,4 +152,23 @@ motionPreference.addEventListener('change', () => { animate = !motionPreference.
 document.addEventListener('visibilitychange', syncMotion);
 byId('reset').addEventListener('click', () => { turns = 0; lastTick = undefined; draw(); });
 layer.addEventListener('change', draw);
+byId('copy').addEventListener('click', async () => {
+  const id = activeId;
+  const link = exhibitLink(location.href, id);
+  try {
+    await navigator.clipboard.writeText(link);
+    if (activeId !== id) return;
+    showText('copy', 'Link copied');
+    showText('copy-status', 'Exhibit link copied to clipboard.');
+    byId('manual-link').hidden = true;
+  } catch {
+    if (activeId !== id) return;
+    const field = byId('manual-link');
+    field.value = link;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    showText('copy-status', 'Automatic copying is unavailable. Copy the selected exhibit link.');
+  }
+});
 load();
