@@ -1,0 +1,17 @@
+{
+  "id": "a019",
+  "title": "Under the Copper Arch",
+  "input": 0,
+  "output": 7,
+  "gears": [
+    { "x": 67, "y": 73, "teeth": 13, "layer": 0 },
+    { "x": 67, "y": 58, "teeth": 17, "layer": 0 },
+    { "x": 56, "y": 58, "teeth": 5, "layer": 0 },
+    { "x": 56, "y": 58, "teeth": 38, "layer": 1 },
+    { "x": 56, "y": 31, "teeth": 16, "layer": 1 },
+    { "x": 56, "y": 17, "teeth": 12, "layer": 1 },
+    { "x": 77, "y": 17, "teeth": 30, "layer": 1 },
+    { "x": 77, "y": 35, "teeth": 6, "layer": 1 }
+  ],
+  "meshes": [[0, 1], [1, 2], [3, 4], [4, 5], [5, 6], [6, 7]]
+}
