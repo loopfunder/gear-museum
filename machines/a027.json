@@ -1,0 +1,23 @@
+{
+  "id": "a027",
+  "title": "Counterstep Gallery",
+  "input": 0,
+  "output": 13,
+  "gears": [
+    { "x": 48, "y": 117, "teeth": 17, "layer": 0 },
+    { "x": 63, "y": 117, "teeth": 13, "layer": 0 },
+    { "x": 63, "y": 101, "teeth": 19, "layer": 0 },
+    { "x": 76, "y": 101, "teeth": 7, "layer": 0 },
+    { "x": 76, "y": 101, "teeth": 26, "layer": 1 },
+    { "x": 76, "y": 76, "teeth": 24, "layer": 1 },
+    { "x": 95, "y": 76, "teeth": 14, "layer": 1 },
+    { "x": 95, "y": 61, "teeth": 16, "layer": 1 },
+    { "x": 84, "y": 61, "teeth": 6, "layer": 1 },
+    { "x": 84, "y": 61, "teeth": 23, "layer": 0 },
+    { "x": 57, "y": 61, "teeth": 31, "layer": 0 },
+    { "x": 57, "y": 84, "teeth": 15, "layer": 0 },
+    { "x": 36, "y": 84, "teeth": 27, "layer": 0 },
+    { "x": 36, "y": 100, "teeth": 5, "layer": 0 }
+  ],
+  "meshes": [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [7, 8], [9, 10], [10, 11], [11, 12], [12, 13]]
+}
