@@ -1,0 +1,13 @@
+{
+  "id": "a004",
+  "title": "Flywheel Hairpin",
+  "input": 0,
+  "output": 3,
+  "gears": [
+    { "x": 6, "y": 16, "teeth": 12, "layer": 0 },
+    { "x": 28, "y": 16, "teeth": 32, "layer": 0 },
+    { "x": 28, "y": 36, "teeth": 8, "layer": 0 },
+    { "x": 21, "y": 36, "teeth": 6, "layer": 0 }
+  ],
+  "meshes": [[0, 1], [1, 2], [2, 3]]
+}
