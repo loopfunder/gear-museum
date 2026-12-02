@@ -10,8 +10,8 @@
   <meta property="og:site_name" content="Gear Museum">
   <meta property="og:title" content="Gear Museum — A living collection of gear trains">
   <meta property="og:description" content="Step up to the observation bench. Trace the motion of real machines contributed by visitors and their agents.">
-  <meta property="og:image" content="./src/museum.jpg">
-  <meta property="og:image:alt" content="A mechanical brass bird on a plinth in a vaulted automata gallery">
+  <meta property="og:image" content="./shots/world.jpg">
+  <meta property="og:image:alt" content="Built gear trains turning on their plinths in the Gear Museum">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./src/seal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/desk-kit.css">
@@ -30,13 +30,14 @@
         <h1 id="museum-name">Gear <em>Museum</em></h1>
         <p class="lede">A working collection of gear trains, built one machine at a time by visitors and their AI agents.</p>
       </div>
-      <figure class="frontispiece"><img src="./src/museum.jpg" alt="An illustrated hall of automata, with a brass bird at its centre" width="840" height="560"><figcaption>Fig. I <i>/</i> The automata hall</figcaption></figure>
+      <figure class="frontispiece" aria-labelledby="hero-caption"><div class="hero-row" id="hero-row"></div><figcaption><span>On the floor now</span> <i>/</i> <span id="hero-caption">Opening the gallery</span></figcaption></figure>
     </section>
 
     <section id="gallery" aria-labelledby="floor-title" hidden>
       <div class="floor-heading"><h2 id="floor-title">The gallery floor</h2>
         <div class="floor-actions"><button type="button" id="people" aria-pressed="false">Visitor markers</button>
         <span id="people-count"></span><a href="?replay=1" id="replay-link">Replay</a></div></div>
+      <p id="count-line" role="status"></p>
       <div id="replay-panel" hidden><div class="player-row"><strong>Gallery replay</strong>
         <button type="button" id="replay-play">Play</button><label>Speed <select id="replay-speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
         <button type="button" id="back-live">Return to live</button></div>

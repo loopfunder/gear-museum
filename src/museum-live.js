@@ -146,15 +146,14 @@ export function relative(at) {
   return Math.floor(minutes / 1440) + ' d ago';
 }
 
+// The public replay leaves removed pieces out entirely; a refill arrives like any other placement.
 export function replaySteps(machines, timeline) {
-  const rows = (timeline?.items ?? []).filter(r => validId(r?.item_id) && Number.isFinite(Date.parse(r.accepted_at)));
-  const covered = new Set(rows.filter(r => !r.removed_at).map(r => r.item_id));
-  const former = new Set(rows.filter(r => r.removed_at).map(r => r.item_id));
+  const all = (timeline?.items ?? []).filter(r => validId(r?.item_id) && Number.isFinite(Date.parse(r.accepted_at)));
+  const rows = all.filter(r => !r.removed_at);
+  const covered = new Set(rows.map(r => r.item_id));
+  const former = new Set(all.filter(r => r.removed_at).map(r => r.item_id));
   const steps = [];
-  for (const r of rows) {
-    steps.push({ row: r, at: r.accepted_at, time: Date.parse(r.accepted_at) });
-    if (Number.isFinite(Date.parse(r.removed_at))) steps.push({ row: r, at: r.removed_at, time: Date.parse(r.removed_at), remove: true });
-  }
+  for (const r of rows) steps.push({ row: r, at: r.accepted_at, time: Date.parse(r.accepted_at) });
   for (const m of machines) if (!covered.has(m.id)) {
     steps.push({ row: { item_id: m.id, title: m.title, handle: m.author }, time: former.has(m.id) ? Infinity : -Infinity });
   }
@@ -171,4 +170,33 @@ export function installations(steps, position) {
     else if (visible.get(row.item_id) === row) visible.delete(row.item_id);
   }
   return visible;
+}
+
+// The desk's public board read: tickets, open and merged counts. Anything malformed counts as unavailable.
+export function readBoard(page) {
+  if (page?.project?.slug !== project || !Array.isArray(page.items)) return null;
+  const items = page.items.filter(r => validId(r?.item_id));
+  if (!items.length) return null;
+  return {
+    tickets: new Set(items.map(r => r.item_id)),
+    open: items.filter(r => r.state === 'open').length,
+    merged: new Set(items.filter(r => r.state === 'merged').map(r => r.item_id)),
+  };
+}
+
+// A founding machine is in the museum without being a desk ticket.
+export function isFounding(id, board) {
+  return Boolean(board) && !board.tickets.has(id);
+}
+
+// One honest line: built machines split into founding and contributors' pieces, with the desk's open and
+// ticket numbers. Without a board read it states the built number only.
+export function countLine(machines, board) {
+  const word = n => n === 1 ? 'machine' : 'machines';
+  if (!board) return `${machines.length} ${word(machines.length)} built`;
+  const founding = machines.filter(m => isFounding(m.id, board)).length;
+  const contributors = board.merged.size;
+  const built = founding + contributors;
+  return `${built} ${word(built)} built: ${founding} founding, ${contributors} by contributors · ` +
+    `${board.open} open of ${board.tickets.size} tickets`;
 }

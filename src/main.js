@@ -1,4 +1,4 @@
-import { Museum, credit, markerLabel, relative, watchMuseum } from './museum-live.js';
+import { Museum, countLine, credit, deskUrl, isFounding, markerLabel, readBoard, readJSON, relative, watchMuseum } from './museum-live.js';
 import { mountPlayer } from './museum-player.js';
 import { presence } from './museum-presence.js';
 import { claimUrl, createDrawing, describe, exhibitNote, exhibitLink, selectExhibit } from './viewer.js';
@@ -25,9 +25,9 @@ const status = byId('load-status');
 const motion = byId('motion');
 const inputTurnsPerSecond = 0.08;
 
-function draw() {
+let draw = function () {
   detailDraw?.(turns, layer.value);
-}
+};
 
 function tick(now) {
   if (lastTick !== undefined) turns += (now - lastTick) * inputTurnsPerSecond / 1000;
@@ -207,7 +207,7 @@ function renderFloor(machines, arrivals) {
     button.disabled = !machine && (Boolean(inHistory) || !slot);
     const src = './' + (machine?.preview ?? slot?.preview ?? 'src/seal.svg');
     if (button.firstChild.getAttribute('src') !== src) button.firstChild.src = src;
-    const short = machine ? 'Built' : historic ? 'Former exhibit' : marker?.state === 'claimed' ? 'Claimed' :
+    const short = machine ? (isFounding(id, museum.board) ? 'Founding' : 'Built') : historic ? 'Former exhibit' : marker?.state === 'claimed' ? 'Claimed' :
       marker?.state === 'pending' ? 'Accepted' : marker ? 'Being checked' : inHistory ? 'Empty' : 'Open';
     if (button.children[2].textContent !== short) button.children[2].textContent = short;
     button.title = button.ariaLabel = [id.toUpperCase(), title, short === 'Empty' ? short : label].join(' · ');
@@ -225,12 +225,14 @@ function strip(machines) {
   const changes = [];
   for (const id of new Set([...slots.keys(), ...machines.keys()])) {
     const m = machines.get(id), row = museum.live.get(id), event = museum.event(id);
+    // Removals stay out of the public feed; a refill shows up as a normal placement.
+    if (!m && !row && event?.kind === 'removed') continue;
     if (row && !m) rows.push({id, label:markerLabel(row), at:row.since});
     else if (event || m) {
       const kind = event?.kind;
       const label = m ? 'Placed by ' + credit(kind === 'accepted' ? event.handle : m.author)
         : kind === 'accepted' ? 'Awaiting publication · ' + credit(event.handle)
-        : kind === 'removed' ? 'Removed' : 'Reopened';
+        : 'Reopened';
       changes.push({ id, label, at:event?.at });
     }
   }
@@ -277,20 +279,27 @@ function render() {
   if (!replay) strip(machines);
   byId('gallery').hidden = false;
   const selected = [...slots.values()].filter(s => byId('tier-filter').value === 'all' || byId('tier-filter').value === s.tier);
-  const slotVersion = JSON.stringify(selected.map(s => [s, museum.marker(s.id)]));
+  const slotVersion = JSON.stringify([museum.board?.open, selected.map(s => [s, museum.marker(s.id)])]);
   if (slotVersion !== slotKey) {
     byId('slots').replaceChildren(...selected.map(slotCard));
     const open = selected.filter(s => !museum.marker(s.id)).length;
-    showText('slot-count', open + (open === 1 ? ' open plinth' : ' open plinths'));
+    const tier = byId('tier-filter').value;
+    showText('slot-count', tier !== 'all' ? open + ' ' + tier + (open === 1 ? ' plinth' : ' plinths') + ' shown'
+      : museum.board ? museum.board.open + ' open of ' + museum.board.tickets.size + ' tickets' : '');
     slotKey = slotVersion;
   }
   byId('workshop').hidden = Boolean(replay && !replay.end);
   const entries = [...built.values()];
+  const inHistory = Boolean(replay && !replay.end);
+  const line = inHistory ? entries.length + (entries.length === 1 ? ' machine' : ' machines') : countLine(entries, museum.board);
+  if (byId('count-line').textContent !== line) showText('count-line', line);
+  byId('count-line').hidden = inHistory;
+  if (byId('collection-count').textContent !== line) showText('collection-count', line);
+  if (!inHistory) paintHero(entries);
   const version = JSON.stringify(entries);
   if (version !== catalogueKey) {
     cards.clear();
     byId('catalogue').replaceChildren(...entries.map(paintCard));
-    showText('collection-count', entries.length + (entries.length === 1 ? ' machine' : ' machines'));
     catalogueKey = version;
     // New catalogue nodes need the current selection marked, even if the bench did not change.
     cards.get(activeId)?.setAttribute('aria-current', 'true');
@@ -392,6 +401,43 @@ fetch('./src/plinths.json').then(r => r.json()).then(rows => {
   for (const row of rows) fallback.set(row.id,{ ...row, preview:'src/seal.svg', effort:{minutes:row.minutes}, needs:[] });
   render();
 }).catch(() => {});
+// The frontispiece shows the leading built machines turning, drawn by the same renderer as the bench.
+let heroKey, heroDraws = [];
+function paintHero(entries) {
+  const lead = entries.slice(0, 3);
+  const key = JSON.stringify(lead.map(m => m.id));
+  if (key === heroKey || !lead.length) return;
+  heroKey = key;
+  heroDraws = [];
+  byId('hero-row').replaceChildren(...lead.map(m => {
+    const link = make('a', 'hero-machine');
+    link.href = '#' + m.id;
+    link.title = m.id.toUpperCase() + ' · ' + m.title + ' · By ' + m.author;
+    const canvas = make('canvas');
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', m.title + ', a working gear train by ' + m.author);
+    link.append(canvas, make('span', '', m.id.toUpperCase()));
+    heroDraws.push(createDrawing(canvas, m));
+    return link;
+  }));
+  showText('hero-caption', lead.map(m => m.title).join(' · '));
+  draw();
+}
+const drawBench = draw;
+draw = function () { drawBench(); for (const paint of heroDraws) paint(turns); };
+new ResizeObserver(() => { if (!animate) draw(); }).observe(byId('hero-row'));
+
+// The desk's board is read once at page load; a refused read is retried a few times, never replaced by a local total.
+(function readDeskBoard(attempt = 0) {
+  readJSON(deskUrl('board'), AbortSignal.timeout(8000)).then(page => {
+    const board = readBoard(page);
+    if (!board) throw Error('Invalid board');
+    museum.board = board;
+    slotKey = null;
+    render();
+  }).catch(() => { if (attempt < 3) setTimeout(() => readDeskBoard(attempt + 1), 4000 * 2 ** attempt); });
+})();
+
 motion.addEventListener('click', () => { animate = !animate; syncMotion(); });
 motionPreference.addEventListener('change', () => { animate = !motionPreference.matches; syncMotion(); });
 document.addEventListener('visibilitychange', syncMotion);

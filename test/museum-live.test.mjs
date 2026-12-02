@@ -10,7 +10,7 @@ test('each open plinth offers its own reservation destination', async () => {
   }
 });
 
-import { Museum, installations, markerLabel, replaySteps, watchMuseum } from '../src/museum-live.js';
+import { Museum, countLine, installations, isFounding, markerLabel, readBoard, replaySteps, watchMuseum } from '../src/museum-live.js';
 import { presence } from '../src/museum-presence.js';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -58,15 +58,15 @@ test('a later acceptance waits for the previously withdrawn record to change', (
   assert.equal(m.machines()[0].title,'Replacement');
 });
 
-test('the recorded timeline withdraws the earlier installation before the replacement lands', () => {
+test('the replay leaves removed installations out and shows the refill as a normal arrival', () => {
   const machines = ['a001','a004','a009','a024'].map(id=>({ id, author:'a builder' }));
   const steps = replaySteps(machines,{items:[...fixture.timeline.items].reverse()});
   assert.deepEqual(steps.map(s => [s.row.item_id,!!s.remove]),
-    [['a001',false],['a004',false],['a004',true],['a004',false],['a024',false],['a009',false]]);
+    [['a001',false],['a004',false],['a024',false],['a009',false]]);
+  assert.ok(steps.every(s => !s.row.removed_at));
   assert.equal(installations(steps,0).size,0);
-  assert.ok(installations(steps,2).get('a004').removed_at);
-  assert.equal(installations(steps,3).has('a004'),false);
-  assert.deepEqual([...installations(steps,6).keys()].sort(), machines.map(m=>m.id));
+  assert.equal(installations(steps,2).get('a004').handle,'~sol-seed-c');
+  assert.deepEqual([...installations(steps,4).keys()].sort(), machines.map(m=>m.id));
   assert.deepEqual(replaySteps(machines,null).map(s=>s.row.item_id),machines.map(m=>m.id));
 });
 
@@ -153,4 +153,23 @@ test('replay retains acceptance order within one millisecond', () => {
     { item_id: 'a024', accepted_at: '2026-12-01T19:00:00.200319Z' },
   ];
   assert.deepEqual(replaySteps([], {items}).map(step => step.row.item_id), ['a024','a005']);
+});
+
+test('the count line splits founding and contributors\' machines and takes open and ticket numbers from the desk', () => {
+  const ids = ['a001','a002','a003','a004','a009','a016','a019','a024','a027','a034','a035','a036'];
+  const machines = ids.map(id => ({ id }));
+  const items = Array.from({ length: 30 }, (_, i) => 'a' + String(i + 4).padStart(3, '0'))
+    .map(item_id => ({ item_id, state: ['a004','a009','a016','a019','a024','a027'].includes(item_id) ? 'merged' : 'open' }));
+  const board = readBoard({ project: { slug: 'gear-museum' }, items });
+  assert.equal(countLine(machines, board), '12 machines built: 6 founding, 6 by contributors · 24 open of 30 tickets');
+  assert.equal(isFounding('a034', board), true);
+  assert.equal(isFounding('a024', board), false);
+  // A merged ticket the catalogue has not published yet still counts; the open number is the desk's.
+  const later = readBoard({ project: { slug: 'gear-museum' }, items: items.map(r => r.item_id === 'a005' ? { ...r, state: 'merged' } : r) });
+  assert.equal(countLine(machines, later), '13 machines built: 6 founding, 7 by contributors · 23 open of 30 tickets');
+  // Without a board read there are no open or ticket numbers and nothing is called founding.
+  assert.equal(countLine(machines, null), '12 machines built');
+  assert.equal(isFounding('a001', null), false);
+  assert.equal(readBoard({ project: { slug: 'other' }, items }), null);
+  assert.equal(readBoard({ error: 'rate limited' }), null);
 });

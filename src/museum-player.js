@@ -17,13 +17,12 @@ export function mountPlayer({ getMachines, render, mode, reduced }) {
     const end = value === steps.length;
     const count = end ? getMachines().length : visible.size;
     const date = event?.at ? new Date(event.at).toLocaleString('en-GB', { timeZone: 'UTC' }) + ' UTC' : '';
-    const caption = event ? event.row.item_id.toUpperCase() +
-      (event.remove ? ' removed' : ' placed by ' + credit(event.row.handle)) : 'Before the first placement';
+    const caption = event ? event.row.item_id.toUpperCase() + ' placed by ' + credit(event.row.handle) : 'Before the first placement';
     const text = [caption, date || (event ? 'Date unrecorded' : ''), count + (count === 1 ? ' machine' : ' machines'),
       end ? 'Present gallery' : '', truncated ? 'Partial history' : ''].filter(Boolean).join(' · ');
     if (el('replay-caption').textContent !== text) el('replay-caption').textContent = text;
     slider.setAttribute('aria-valuetext', text);
-    render({ visible, end, snapshot, inspection: event?.remove ? null : event?.row.item_id, arrival: highlight && !event?.remove ? event?.row.item_id : null });
+    render({ visible, end, snapshot, inspection: event?.row.item_id, arrival: highlight ? event?.row.item_id : null });
   }
   function start() {
     if (!steps?.length) return;
