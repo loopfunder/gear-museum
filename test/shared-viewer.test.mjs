@@ -128,6 +128,7 @@ test('createBenchViewer mounts with animate:true, supports play/pause/toggleMoti
   assert.equal(mounts[0].mode, 'scene');
   assert.equal(mounts[0].look, 'studio');
   assert.equal(mounts[0].animate, true);
+  assert.equal(mounts[0].animControl, false);
   assert.equal(mounts[0].placeholder, 'footprint');
   assert.deepEqual(mounts[0].ground, { kind: 'studio' });
   assert.deepEqual(focused, ['k007']);
@@ -154,4 +155,16 @@ test('createBenchViewer mounts with animate:true, supports play/pause/toggleMoti
 
   bench.dispose();
   assert.equal(disposed, 1);
+});
+
+test('Pages workflow publishes desk/items so part specs load without 404s', () => {
+  const workflow = readFileSync(join(ROOT, '.github/workflows/main.yml'), 'utf8');
+  assert.match(workflow, /cp -R desk\/items _site\/desk\/items/);
+  const built = indexData.items.filter((item) => item?.built === true);
+  assert.ok(built.length > 0);
+  for (const item of built) {
+    const doc = JSON.parse(readFileSync(join(ROOT, 'desk/items', `${item.id}.json`), 'utf8'));
+    assert.equal(doc.item_id, item.id);
+    assert.ok(doc.spec?.specs && Object.keys(doc.spec.specs).length > 0, `${item.id} should have spec.specs`);
+  }
 });
