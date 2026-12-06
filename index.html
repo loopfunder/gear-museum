@@ -15,7 +15,6 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/style.css">
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
@@ -41,11 +40,11 @@
       <figure class="hero-frame">
         <picture>
           <source media="(max-width: 720px)" srcset="./shots/world-mobile.jpg">
-          <img src="./shots/world.jpg" alt="14 parametric 3D mechanical parts arranged on a dark machined workbench" data-caption="Gear Museum Workbench (Cycles Metal AgX, 1600×1000) — 14 verified CC0-1.0 parametric assemblies">
+          <img src="./shots/world.jpg" alt="Parametric 3D mechanical parts arranged on a dark machined workbench" data-caption="Gear Museum Workbench (Cycles Metal AgX, 1600×1000) — verified CC0-1.0 parametric assemblies">
         </picture>
         <figcaption>
           <span><strong>Composed Mechanical Workbench</strong> (Cycles Metal AgX, 1600×1000)</span>
-          <span id="count-line" role="status">14 parts built · 16 open slots</span>
+          <span id="count-line" role="status">Loading desk counts…</span>
         </figcaption>
       </figure>
     </section>
@@ -53,8 +52,8 @@
     <div class="stats">
       <div class="stat">
         <div class="stat-k">Built / Planned</div>
-        <div class="stat-v" id="stat-built">14 / 30 parts</div>
-        <div class="stat-s">k001–k014 built · k015–k030 open</div>
+        <div class="stat-v" id="stat-built">Loading…</div>
+        <div class="stat-s" id="stat-built-sub">Reading live desk board</div>
       </div>
       <div class="stat">
         <div class="stat-k">Rebuild &amp; Compare</div>
@@ -69,7 +68,7 @@
       <div class="stat">
         <div class="stat-k">Export Formats</div>
         <div class="stat-v">glTF · GLB · USDZ</div>
-        <div class="stat-s">Animated kinematic playback + AR Quick Look</div>
+        <div class="stat-s">Shared studio viewer + AR Quick Look</div>
       </div>
     </div>
 
@@ -80,13 +79,12 @@
       <div class="instrument">
         <div class="stage">
           <div class="board-head"><span id="stage-code">K001</span><span id="motion-state">Animated</span></div>
-          <model-viewer id="part-viewer" src="./parts/k001/part.glb" ios-src="./parts/k001/part.usdz" poster="./renders/contact-k001.png" alt="Interactive 3D mechanical part" camera-controls auto-rotate autoplay shadow-intensity="1" exposure="1.05" ar ar-modes="quick-look webxr scene-viewer">
-            <img id="viewer-fallback" slot="poster" src="./renders/contact-k001.png" alt="4-view Cycles contact sheet" style="width:100%;height:100%;object-fit:contain;" data-caption="K001 — 4-view Cycles Contact Sheet">
-          </model-viewer>
-          <div class="board-foot"><span>Drag to orbit · Scroll to zoom</span><span>Real-world metres (+Y up)</span></div>
+          <div id="part-viewer" class="bench-stage"></div>
+          <div class="board-foot"><span>Drag to orbit · Click any part for credit · 0 to reset</span><span>Real-world metres (+Y up)</span></div>
         </div>
         <div class="motion-controls">
           <button type="button" id="motion">Pause motion</button>
+          <button type="button" id="view-overview">Workbench overview</button>
           <a class="btn" id="view-contact" href="./renders/contact-k001.png" target="_blank">4-View Contact Sheet</a>
           <button type="button" id="copy">Copy link</button>
           <span class="sr-only" id="copy-status" role="status"></span>
@@ -99,10 +97,13 @@
         <h2 tabindex="-1" id="exhibit-title">Involute Spur Gear 24T M4</h2>
         <p class="byline" id="exhibit-author">By ~gear-kit-smith</p>
         <p id="exhibit-note" class="curator-note"></p>
-        <a id="ar-link" class="ar-badge" rel="ar" href="./parts/k001/part.usdz">
-          <img id="ar-thumb" src="./thumbs/k001.jpg" alt="View in AR">
-          <span>View in AR on iPhone</span>
-        </a>
+        <div class="placard-actions">
+          <a id="piece-page-link" class="btn" href="https://loopfunder.com/help-build/gear-museum/piece/k001" target="_blank" rel="noopener">Piece page ↗</a>
+          <a id="ar-link" class="ar-badge" rel="ar" href="./parts/k001/part.usdz">
+            <img id="ar-thumb" src="./thumbs/k001.jpg" alt="View in AR">
+            <span>View in AR on iPhone</span>
+          </a>
+        </div>
         <table class="spec-table">
           <caption class="sr-only">Parametric mechanical part specifications</caption>
           <tbody id="spec-rows"></tbody>
@@ -127,7 +128,7 @@
 
     <section id="workshop" aria-labelledby="workshop-title" hidden>
       <div class="collection-header">
-        <h2 id="workshop-title">Open Slots (<code>k015</code>–<code>k030</code>)</h2>
+        <h2 id="workshop-title">Open Slots</h2>
         <label>Tier <select id="tier-filter"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
       </div>
       <p id="slot-count" role="status"></p>

@@ -1,4 +1,5 @@
 import { Museum, countLine, credit, deskUrl, markerLabel, readBoard, readJSON, watchMuseum } from './museum-live.js';
+import { CATALOG_URL, createBenchViewer, pieceUrl } from './shared-viewer.js';
 import { claimUrl, exhibitLink, exhibitNote, partFormats, selectExhibit } from './viewer.js';
 
 const byId = id => document.getElementById(id);
@@ -11,53 +12,112 @@ const make = (tag, className, text) => {
 };
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-let animate = !motionPreference.matches;
 let activeId = null;
-let catalogDoc = null;
-let itemSpecs = new Map();
+let liveCatalogDoc = null;
+let viewerMounted = false;
+let viewerMounting = false;
+const itemSpecs = new Map();
 const cards = new Map();
 const museum = new Museum();
 const fallback = new Map();
 
-async function resolveModelSrc(id) {
-  const f = partFormats(id);
-  try {
-    const res = await fetch(f.glb, { method: 'HEAD' });
-    if (res.ok) return f.glb;
-  } catch {}
-  return f.gltf;
+function syncMotionUI({ playing, hasAnimations = true }) {
+  const btn = byId('motion');
+  if (btn) {
+    btn.textContent = playing ? 'Pause motion' : 'Play motion';
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.dataset.running = String(playing);
+    btn.disabled = !hasAnimations;
+  }
+  showText('motion-state', playing ? 'Animated' : 'Paused');
 }
 
-function syncMotion() {
-  const btn = byId('motion');
-  const mv = byId('part-viewer');
-  if (btn) {
-    btn.textContent = animate ? 'Pause motion' : 'Play motion';
-    btn.dataset.running = String(animate);
-  }
-  showText('motion-state', animate ? 'Animated' : 'Paused');
-  if (mv && typeof mv.play === 'function' && typeof mv.pause === 'function') {
-    if (animate) {
-      mv.setAttribute('auto-rotate', '');
-      mv.play();
-    } else {
-      mv.removeAttribute('auto-rotate');
-      mv.pause();
+syncMotionUI({ playing: !motionPreference.matches, hasAnimations: true });
+
+const bench = createBenchViewer({
+  container: byId('part-viewer'),
+  onAnimationState: (state) => syncMotionUI(state),
+  onPick: (id) => {
+    const match = museum.parts().find(p => p.id === id);
+    if (match) {
+      const hash = `#${match.id}`;
+      if (location.hash !== hash) history.replaceState(null, '', hash);
+      void paintExhibit(match, { focusViewer: false });
     }
-  }
-}
+  },
+});
 
 function focusExhibit() {
   byId('exhibit-title')?.focus({ preventScroll: true });
   byId('exhibit')?.scrollIntoView({ block: 'start' });
 }
 
-async function paintExhibit(part) {
+async function fetchLiveCatalog() {
+  try {
+    const res = await fetch(CATALOG_URL, { credentials: 'omit' });
+    if (!res.ok) return null;
+    const doc = await res.json();
+    return Array.isArray(doc?.pieces) ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
+async function ensureViewerMounted() {
+  if (viewerMounted || viewerMounting || !museum.index) return;
+  viewerMounting = true;
+  try {
+    if (!liveCatalogDoc) liveCatalogDoc = await fetchLiveCatalog();
+    await bench.mountCatalog(museum.index, liveCatalogDoc);
+    viewerMounted = true;
+  } finally {
+    viewerMounting = false;
+  }
+}
+
+async function loadPartSpec(id) {
+  if (itemSpecs.has(id)) return itemSpecs.get(id);
+  try {
+    const res = await fetch(`./desk/items/${encodeURIComponent(id)}.json`);
+    if (!res.ok) {
+      itemSpecs.set(id, null);
+      return null;
+    }
+    const doc = await res.json();
+    itemSpecs.set(id, doc);
+    return doc;
+  } catch {
+    itemSpecs.set(id, null);
+    return null;
+  }
+}
+
+function renderSpecTable(part, specDoc, catPiece) {
+  const tbody = byId('spec-rows');
+  if (!tbody) return;
+  const rows = [];
+  const specs = specDoc?.spec?.specs ?? specDoc?.detail?.specs ?? {};
+  for (const [k, v] of Object.entries(specs)) {
+    if (v != null) rows.push([k.replace(/_/g, ' '), String(v)]);
+  }
+  if (part.geometry?.triangles) rows.push(['triangles', part.geometry.triangles.toLocaleString()]);
+  if (catPiece?.size_m) rows.push(['size (m)', catPiece.size_m.map(n => Number(n).toFixed(3)).join(' × ')]);
+  rows.push(['animation', part.geometry?.animations > 0 ? `${part.geometry.animations} kinematic clip` : 'static']);
+  rows.push(['licence', part.part?.licence || 'CC0-1.0']);
+  tbody.replaceChildren(...rows.map(([k, v]) => {
+    const tr = make('tr');
+    const th = make('th', '', k);
+    th.scope = 'row';
+    tr.append(th, make('td', '', v));
+    return tr;
+  }));
+}
+
+async function paintExhibit(part, { focusViewer = false } = {}) {
   activeId = part.id;
   const fmt = partFormats(part.id);
-  const specDoc = itemSpecs.get(part.id);
-  const catPiece = catalogDoc?.pieces?.find(p => p.id === part.id);
-  const mv = byId('part-viewer');
+  const catPiece = liveCatalogDoc?.pieces?.find(p => (p.item_id || p.id) === part.id);
+  const pieceHref = catPiece?.piece_url || pieceUrl(part.id);
 
   document.title = `${part.title} · Gear Museum`;
   for (const [id, card] of cards) {
@@ -70,56 +130,22 @@ async function paintExhibit(part) {
   showText('exhibit-author', `By ${credit(part.builder ?? part.part?.handle)}`);
   showText('exhibit-note', exhibitNote(part));
 
-  if (mv) {
-    mv.poster = fmt.contact;
-    mv.alt = `${part.title} interactive 3D mechanical model`;
-    mv.setAttribute('ios-src', fmt.usdz);
-    const src = await resolveModelSrc(part.id);
-    if (activeId === part.id) {
-      mv.src = src;
-      syncMotion();
-    }
-  }
-
-  const fallbackImg = byId('viewer-fallback');
-  if (fallbackImg) {
-    fallbackImg.src = fmt.contact;
-    fallbackImg.alt = `${part.title} 4-view Cycles contact sheet`;
-    fallbackImg.dataset.caption = `${part.id.toUpperCase()} — ${part.title}`;
-  }
+  const pieceLink = byId('piece-page-link');
+  if (pieceLink) pieceLink.href = pieceHref;
 
   const arLink = byId('ar-link');
   const arThumb = byId('ar-thumb');
   if (arLink && arThumb) {
-    arLink.href = fmt.usdz;
+    arLink.href = catPiece?.files?.usdz?.url || fmt.usdz;
     arThumb.src = fmt.thumb;
     arThumb.alt = `View ${part.title} in AR`;
   }
 
-  // Parametric spec table
-  const tbody = byId('spec-rows');
-  if (tbody) {
-    const rows = [];
-    const specs = specDoc?.spec?.specs ?? specDoc?.detail?.specs ?? {};
-    for (const [k, v] of Object.entries(specs)) {
-      if (v != null) rows.push([k.replace(/_/g, ' '), String(v)]);
-    }
-    if (part.geometry?.triangles) rows.push(['triangles', part.geometry.triangles.toLocaleString()]);
-    if (catPiece?.size_m) rows.push(['size (m)', catPiece.size_m.map(n => n.toFixed(3)).join(' × ')]);
-    rows.push(['animation', part.geometry?.animations > 0 ? `${part.geometry.animations} kinematic clip` : 'static']);
-    rows.push(['licence', part.part?.licence || 'CC0-1.0']);
-    tbody.replaceChildren(...rows.map(([k, v]) => {
-      const tr = make('tr');
-      const th = make('th', '', k);
-      th.scope = 'row';
-      tr.append(th, make('td', '', v));
-      return tr;
-    }));
-  }
+  renderSpecTable(part, itemSpecs.get(part.id), catPiece);
 
-  byId('dl-glb').href = fmt.glb;
-  byId('dl-gltf').href = fmt.gltf;
-  byId('dl-usdz').href = fmt.usdz;
+  byId('dl-glb').href = catPiece?.files?.glb?.url || fmt.glb;
+  byId('dl-gltf').href = catPiece?.files?.gltf?.url || fmt.gltf;
+  byId('dl-usdz').href = catPiece?.files?.usdz?.url || fmt.usdz;
   byId('dl-build').href = fmt.buildPy;
   byId('dl-json').href = fmt.partJson;
   byId('view-contact').href = fmt.contact;
@@ -127,10 +153,24 @@ async function paintExhibit(part) {
   showText('copy', 'Copy link');
   showText('copy-status', '');
   byId('exhibit').hidden = false;
+
+  if (focusViewer) {
+    bench.focus(part.id);
+  }
+
+  await ensureViewerMounted();
+
+  const specDoc = await loadPartSpec(part.id);
+  if (activeId === part.id && specDoc) {
+    renderSpecTable(part, specDoc, liveCatalogDoc?.pieces?.find(p => (p.item_id || p.id) === part.id));
+  }
 }
 
 function paintCard(part) {
   const fmt = partFormats(part.id);
+  const catPiece = liveCatalogDoc?.pieces?.find(p => (p.item_id || p.id) === part.id);
+  const pieceHref = catPiece?.piece_url || pieceUrl(part.id);
+
   const li = make('li', 'card-wrap');
   const card = make('article', 'prop-card');
 
@@ -159,9 +199,13 @@ function paintCard(part) {
   const actions = make('div', 'prop-links');
   const inspect = make('a', '', 'Inspect 3D');
   inspect.href = `#${part.id}`;
+  const piecePage = make('a', '', 'Piece page ↗');
+  piecePage.href = pieceHref;
+  piecePage.target = '_blank';
+  piecePage.rel = 'noopener';
   const ar = make('a', 'ar-chip');
   ar.setAttribute('rel', 'ar');
-  ar.href = fmt.usdz;
+  ar.href = catPiece?.files?.usdz?.url || fmt.usdz;
   const arMini = make('img');
   arMini.src = fmt.thumb;
   arMini.alt = '';
@@ -175,7 +219,7 @@ function paintCard(part) {
   contactBtn.type = 'button';
   contactBtn.addEventListener('click', () => openLightbox(fmt.contact, `${part.id.toUpperCase()} — ${part.title}`));
 
-  actions.append(inspect, ar, dlBuild, contactBtn);
+  actions.append(inspect, piecePage, ar, dlBuild, contactBtn);
   body.append(top, h3, meta, actions);
   card.append(previewLink, body);
   li.append(card);
@@ -204,13 +248,15 @@ function slotCard(slot) {
 function render() {
   if (!museum.index) return;
   const built = museum.parts();
-  const rank = { starter: 0, standard: 1, showcase: 2 };
   const sortedBuilt = [...built].sort((a, b) => a.id.localeCompare(b.id));
 
   const line = countLine(sortedBuilt, museum.board);
   showText('count-line', line);
   showText('collection-count', line);
-  showText('stat-built', `${sortedBuilt.length} / ${museum.index.counts?.total ?? 30} parts`);
+  const totalSlots = museum.board?.tickets?.size ?? museum.index.counts?.total ?? sortedBuilt.length;
+  const openCount = museum.board ? museum.board.open : Math.max(0, totalSlots - sortedBuilt.length);
+  showText('stat-built', `${sortedBuilt.length} / ${totalSlots} parts`);
+  showText('stat-built-sub', `${sortedBuilt.length} built · ${openCount} open on the desk`);
 
   cards.clear();
   byId('catalogue').replaceChildren(...sortedBuilt.map(paintCard));
@@ -225,8 +271,11 @@ function render() {
 
   byId('load-status').hidden = sortedBuilt.length > 0;
   if (sortedBuilt.length > 0) {
+    const hasHashMatch = Boolean(location.hash && sortedBuilt.some(p => `#${p.id}` === location.hash));
     const chosen = selectExhibit(sortedBuilt, location.hash);
-    if (chosen && chosen.id !== activeId) void paintExhibit(chosen);
+    if (chosen && chosen.id !== activeId) {
+      void paintExhibit(chosen, { focusViewer: hasHashMatch });
+    }
   }
 }
 
@@ -261,24 +310,9 @@ async function loadExtras() {
     }
   } catch {}
   try {
-    catalogDoc = await (await fetch('./catalog.json')).json();
-  } catch {}
-  try {
     const rows = await (await fetch('./src/plinths.json')).json();
     for (const row of rows) fallback.set(row.id, row);
   } catch {}
-  // Preload slot details for active bench specs
-  const ids = (museum.index?.items ?? []).map(i => i.id);
-  await Promise.all(ids.map(async id => {
-    try {
-      const doc = await (await fetch(`./desk/items/${id}.json`)).json();
-      itemSpecs.set(id, doc);
-    } catch {}
-  }));
-  if (activeId) {
-    const current = museum.parts().find(p => p.id === activeId);
-    if (current) void paintExhibit(current);
-  }
 }
 
 let first = true;
@@ -306,7 +340,8 @@ const watch = watchMuseum(museum, reason => {
   });
 })();
 
-byId('motion')?.addEventListener('click', () => { animate = !animate; syncMotion(); });
+byId('motion')?.addEventListener('click', () => bench.toggleMotion());
+byId('view-overview')?.addEventListener('click', () => bench.resetOverview());
 byId('tier-filter')?.addEventListener('change', render);
 byId('lb-close')?.addEventListener('click', closeLightbox);
 byId('lightbox')?.addEventListener('click', e => { if (e.target === byId('lightbox')) closeLightbox(); });
@@ -319,7 +354,7 @@ window.addEventListener('hashchange', () => {
   const id = location.hash.slice(1);
   const match = museum.parts().find(p => p.id === id);
   if (match) {
-    void paintExhibit(match);
+    void paintExhibit(match, { focusViewer: true });
     focusExhibit();
   }
 });
