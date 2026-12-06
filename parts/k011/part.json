@@ -1,0 +1,10 @@
+{
+  "slot": "k011",
+  "title": "NEMA-23 Stepper Motor Mount Bracket",
+  "note": "CNC-milled dark anodized L-bracket with slotted base mounting ears, triangular side gussets, 38.1mm pilot bore boss, and four captive M5 socket cap screws.",
+  "licence": "CC0-1.0",
+  "handle": "~gear-kit-smith",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.0"
+}

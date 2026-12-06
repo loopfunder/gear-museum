@@ -1,0 +1,10 @@
+{
+  "slot": "k005",
+  "title": "Herringbone Double-Helical Gear 24T",
+  "note": "Zero-axial-thrust double-helical 24T involute gear with opposing 20-degree chevron teeth, central relief groove, and bolted flanged hub.",
+  "licence": "CC0-1.0",
+  "handle": "~gear-kit-smith",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.0"
+}

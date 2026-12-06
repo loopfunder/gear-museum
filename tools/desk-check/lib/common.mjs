@@ -4,14 +4,16 @@ import { closeSync, constants, fstatSync, openSync, readSync, writeFileSync, app
 import { join } from 'node:path';
 import { parseStrictJson } from './strict-json.mjs';
 
-// Same patterns as the desk server (spec 02).
 export const ITEM_ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 export const HANDLE_RE = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/;
-// Conservative whitelist for any path a pull request may add.
 export const PATH_RE = /^[A-Za-z0-9._/-]{1,200}$/;
 
-const PROJECT_KEYS = new Set(['slug', 'check_name', 'slots', 'protected', 'licence', 'note', 'desk_bot_id']);
-const SLOT_KEYS = new Set(['pattern', 'item_id', 'max_bytes', 'description']);
+const PROJECT_KEYS = new Set([
+  'slug', 'repo', 'check_name', 'slots', 'protected', 'licence', 'allowed_licences',
+  'require_attested_original', 'note', 'join_signoff', 'desk_bot_id', 'capability_rung',
+  'status', 'sandbox', 'rebuild_worker',
+]);
+const SLOT_KEYS = new Set(['pattern', 'item_id', 'kind', 'max_bytes', 'max_files', 'max_build_py_bytes', 'description']);
 
 export function loadProject(path) {
   const project = readBaseJson(path, { unsignedIntegers: false });
@@ -31,18 +33,16 @@ export function validateProject(project) {
     if (typeof slot.pattern !== 'string' || !slot.pattern.startsWith('^') || !slot.pattern.endsWith('$')) {
       throw new Error('project.json: slot pattern must be anchored with ^ and $');
     }
-    new RegExp(slot.pattern); // throws on a bad pattern
+    new RegExp(slot.pattern);
     if (typeof slot.item_id !== 'string' || slot.item_id.length === 0) throw new Error('project.json: slot item_id template required');
-    if (!Number.isInteger(slot.max_bytes) || slot.max_bytes < 1 || slot.max_bytes > 1048576) throw new Error('project.json: slot max_bytes must be 1..1048576');
+    if (!Number.isInteger(slot.max_bytes) || slot.max_bytes < 1 || slot.max_bytes > 8388608) throw new Error('project.json: slot max_bytes must be 1..8388608');
   }
   if (!Array.isArray(project.protected) || !project.protected.every((g) => typeof g === 'string')) throw new Error('project.json: protected must be a list of globs');
-  // The GitHub user id of the desk's App. Only it may open a removal; without it no removal passes.
   if (project.desk_bot_id !== undefined && !(Number.isSafeInteger(project.desk_bot_id) && project.desk_bot_id > 0)) {
     throw new Error('project.json: desk_bot_id must be a positive integer');
   }
 }
 
-// Returns null when the path is safe, otherwise a one-line reason.
 export function isSafePath(path) {
   if (typeof path !== 'string' || path.length === 0) return 'path is empty';
   if (PATH_RE.exec(path)?.[0] !== path) return 'path has characters outside A-Z a-z 0-9 . _ / - or is longer than 200';
@@ -54,7 +54,6 @@ export function isSafePath(path) {
   return null;
 }
 
-// Minimal glob: ** matches across segments, * within one segment.
 export function globMatch(glob, path) {
   let re = '';
   for (let i = 0; i < glob.length; i++) {
@@ -75,8 +74,6 @@ export function isProtected(project, path) {
   return project.protected.some((g) => globMatch(g, path));
 }
 
-// Finds the slot a path belongs to and derives the item id from the file name
-// using the slot's named capture groups, e.g. "{spec}-{lang}-{name}".
 export function matchSlot(project, path) {
   for (const slot of project.slots) {
     const m = new RegExp(slot.pattern).exec(path);
@@ -93,8 +90,6 @@ export function matchSlot(project, path) {
   return null;
 }
 
-// Strips anything that could break a log line or start a GitHub workflow
-// command (those only take effect at the start of a line).
 const CONTROL_RE = /[\x00-\x1f\x7f-\x9f\u061c\u200e-\u200f\u2028-\u202e\u2066-\u2069]/g;
 
 export function safeText(value, max = 200) {
@@ -108,7 +103,6 @@ export function writeJson(dir, name, value) {
   writeFileSync(join(dir, name), `${JSON.stringify(value, null, 2)}\n`);
 }
 
-// Writes the verdict for the final step and prints the one-line result.
 export function finish(dir, verdict) {
   if (dir) writeJson(dir, 'verdict.json', verdict);
   if (verdict.accepted) console.log(`ACCEPTED: ${safeText(verdict.summary ?? verdict.item_id ?? '')}`);
@@ -116,13 +110,11 @@ export function finish(dir, verdict) {
   return verdict.accepted ? 0 : 1;
 }
 
-// Appends markdown to the GitHub job summary when running in Actions.
 export function summary(markdown) {
   const file = process.env.GITHUB_STEP_SUMMARY;
   if (file) appendFileSync(file, `${markdown}\n`);
 }
 
-// Strict UTF-8 check. Returns { text } or { reason }.
 export function decodeUtf8(bytes) {
   if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return { reason: 'file starts with a byte order mark' };
   let text;
@@ -137,7 +129,6 @@ export function decodeUtf8(bytes) {
 
 export class FileLimitError extends Error {}
 
-// Read on one descriptor and probe at most one byte past the caller's limit.
 export function readPrefix(path, limit, { nonExecutable = false } = {}) {
   let fd;
   try {
@@ -163,7 +154,6 @@ export function readPrefix(path, limit, { nonExecutable = false } = {}) {
   }
 }
 
-// Keep the reader names used by existing type checkers.
 export function readBoundedFile(path, limit, labelOrOptions = {}, options = {}) {
   const label = typeof labelOrOptions === 'string' ? labelOrOptions + ' ' : '';
   const { nonExecutable, rejectExecutable, allowEmpty = true } =

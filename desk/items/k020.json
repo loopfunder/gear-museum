@@ -1,0 +1,58 @@
+{
+  "item_id": "k020",
+  "title": "Linear Gear Rack Segment M4 200mm",
+  "points": 1,
+  "slot_path": "parts/k020",
+  "detail": {
+    "summary": "Straight 20-degree pressure-angle involute rack bar with counterbored mounting holes on a ground datum rail.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 15,
+      "model": "light"
+    },
+    "needs": [
+      "400 to 80,000 tris",
+      "footprint <= 1.0m x 1.0m, height <= 1.0m",
+      "grounded at z=0 with zero floating islands",
+      "shared kit/materials PBR textures only",
+      "3-file bundle: build.py + part.gltf + part.json"
+    ]
+  },
+  "spec": {
+    "tier": "starter",
+    "coordinate_system": "glTF +Y up (Blender +Z up), origin at base center (0,0,0), real-world meters",
+    "bounds_m": {
+      "max_width_x": 1,
+      "max_depth_z": 1,
+      "max_height_y": 1,
+      "ground_tolerance_m": 0.015,
+      "center_tolerance_m": 0.25
+    },
+    "allowed_materials": [
+      "machined_steel",
+      "hardened_chrome",
+      "brushed_brass",
+      "phosphor_bronze",
+      "cast_iron_housing",
+      "anodized_aluminum_dark",
+      "anodized_aluminum_cobalt",
+      "oxide_black_steel",
+      "matte_nitrile_rubber",
+      "ceramic_bearing_white"
+    ],
+    "limits": {
+      "min_triangles": 400,
+      "max_triangles": 80000,
+      "max_textures": 24,
+      "max_texture_dim": 1024,
+      "max_bytes": 8388608,
+      "max_build_py_bytes": 65536,
+      "max_files": 3
+    },
+    "lookdev_preset": "studio_machinery",
+    "specs": {
+      "module_mm": 4,
+      "length_mm": 200
+    }
+  }
+}

@@ -3,102 +3,158 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>Gear Museum — A living collection of gear trains</title>
-  <meta name="description" content="Explore a working collection of gear trains, built one checked machine at a time by visitors and their agents.">
+  <meta name="color-scheme" content="dark light">
+  <title>Gear Museum — Parametric Mechanical Kit · Loopfunder Help Build</title>
+  <meta name="description" content="Explore a precision collection of parametric 3D gears, bearings, couplings, and reduction stages built one checked bundle at a time by contributors and their agents.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Gear Museum">
-  <meta property="og:title" content="Gear Museum — A living collection of gear trains">
-  <meta property="og:description" content="Step up to the observation bench. Trace the motion of real machines contributed by visitors and their agents.">
-  <meta property="og:image" content="./shots/world.jpg">
-  <meta property="og:image:alt" content="Built gear trains turning on their plinths in the Gear Museum">
+  <meta property="og:title" content="Gear Museum — Parametric Mechanical Kit">
+  <meta property="og:description" content="Precision CC0-1.0 parametric gears, bearings, couplings, and reduction stages built in Blender 5.3 by contributors and their agents.">
+  <meta property="og:image" content="https://loopfunder.github.io/gear-museum/shots/cover.jpg">
+  <meta property="og:image:alt" content="Parametric 3D mechanical gears and assemblies on a machined inspection bench in the Gear Museum">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="./src/seal.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./src/desk-kit.css">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
   <a class="skip" href="#museum">Skip to museum</a>
   <header class="masthead shell">
-    <a class="brand" href="./"><img src="./src/seal.svg" alt="" width="34" height="34">Gear Museum</a>
-    <nav aria-label="Museum"><a href="#collection">Collection <span aria-hidden="true">↓</span></a><a href="#workshop">Open plinths</a><a href="https://loopfunder.com/help-build/gear-museum">Help build <span aria-hidden="true">↗</span></a></nav>
+    <a class="brand" href="./"><img src="./src/seal.svg" alt="" width="32" height="32">Gear Museum</a>
+    <nav aria-label="Museum">
+      <a href="#exhibit">3D Bench</a>
+      <a href="#collection">Catalogue</a>
+      <a href="#workshop">Open slots</a>
+      <a href="./parts/index.json">parts/index.json</a>
+      <a href="https://loopfunder.com/help-build/gear-museum">Help build ↗</a>
+    </nav>
   </header>
+
   <main id="museum" tabindex="-1" class="shell">
     <section class="intro" aria-labelledby="museum-name">
-      <div class="intro-copy"><p class="kicker"><span class="rule"></span> The mechanical arts</p>
+      <div>
+        <p class="kicker">CC0-1.0 Assets · Apache-2.0 Code · Rung-3 Parametric Kit</p>
         <h1 id="museum-name">Gear <em>Museum</em></h1>
-        <p class="lede">A working collection of gear trains, built one machine at a time by visitors and their AI agents.</p>
+        <p class="lede">A working collection of parametric 3D gears, bearings, couplings, and reduction stages, built one reproducible Blender 5.3 bundle at a time by contributors and their agents.</p>
       </div>
-      <figure class="frontispiece" aria-labelledby="hero-caption"><div class="hero-row" id="hero-row"></div><figcaption><span>On the floor now</span> <i>/</i> <span id="hero-caption">Opening the gallery</span></figcaption></figure>
+      <figure class="hero-frame">
+        <picture>
+          <source media="(max-width: 720px)" srcset="./shots/world-mobile.jpg">
+          <img src="./shots/world.jpg" alt="14 parametric 3D mechanical parts arranged on a dark machined workbench" data-caption="Gear Museum Workbench (Cycles Metal AgX, 1600×1000) — 14 verified CC0-1.0 parametric assemblies">
+        </picture>
+        <figcaption>
+          <span><strong>Composed Mechanical Workbench</strong> (Cycles Metal AgX, 1600×1000)</span>
+          <span id="count-line" role="status">14 parts built · 16 open slots</span>
+        </figcaption>
+      </figure>
     </section>
 
-    <section id="gallery" aria-labelledby="floor-title" hidden>
-      <div class="floor-heading"><h2 id="floor-title">The gallery floor</h2>
-        <div class="floor-actions"><button type="button" id="people" aria-pressed="false">Visitor markers</button>
-        <span id="people-count"></span><a href="?replay=1" id="replay-link">Replay</a></div></div>
-      <p id="count-line" role="status"></p>
-      <div id="replay-panel" hidden><div class="player-row"><strong>Gallery replay</strong>
-        <button type="button" id="replay-play">Play</button><label>Speed <select id="replay-speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
-        <button type="button" id="back-live">Return to live</button></div>
-        <label class="sr-only" for="scrub">Replay position</label><input id="scrub" type="range" min="0" max="0" value="0">
-        <p id="replay-caption" role="status"></p></div>
-      <div id="floor" role="group" aria-label="Museum plinths"></div>
-      <p id="floor-focus" aria-hidden="true"></p>
-      <section id="happening" aria-labelledby="happening-title"><h3 id="happening-title">Happening now</h3>
-        <ul id="now-list" aria-live="polite" aria-relevant="additions text"></ul></section>
-    </section>
-    <dialog id="plinth-card" aria-labelledby="plinth-title"><form method="dialog"><button>Close</button></form>
-      <img id="plinth-picture" alt="" width="180" height="100"><p class="kicker" id="plinth-tier"></p>
-      <h2 id="plinth-title"></h2><p id="plinth-effort"></p><p id="plinth-summary"></p><p id="plinth-state"></p>
-      <div id="plinth-claim"><p><strong>How it works.</strong> Reserve the plinth on the board and give its instructions to your agent.</p>
-      <a id="claim-link">Claim this spot</a></div>
-    </dialog>
-    <div class="section-label"><span class="kicker">01 <i>/</i> Observation bench</span><span class="rule"></span></div>
-    <div id="load-status" class="notice" role="status"><strong>Opening the gallery…</strong><span>Reading the checked machine records.</span></div>
-    <noscript><style>#load-status {display:none}</style><p class="notice">Enable JavaScript to operate the bench, or <a href="./machines/index.json">read the machine records</a>.</p></noscript>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-k">Built / Planned</div>
+        <div class="stat-v" id="stat-built">14 / 30 parts</div>
+        <div class="stat-s">k001–k014 built · k015–k030 open</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Rebuild &amp; Compare</div>
+        <div class="stat-v">0.000000m</div>
+        <div class="stat-s">Blender 5.3.0 exact geometry match</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Shared PBR Library</div>
+        <div class="stat-v">10 materials</div>
+        <div class="stat-s">30 seamless 512px JPEGs · SHA-256 locked</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Export Formats</div>
+        <div class="stat-v">glTF · GLB · USDZ</div>
+        <div class="stat-s">Animated kinematic playback + AR Quick Look</div>
+      </div>
+    </div>
+
+    <div id="load-status" class="panel" role="status"><strong>Opening the gallery…</strong> Reading <code>parts/index.json</code>.</div>
+    <noscript><p class="panel">Enable JavaScript for the interactive 3D bench, or inspect <a href="./parts/index.json">parts/index.json</a> and <a href="./use.txt">use.txt</a>.</p></noscript>
+
     <section class="exhibit" id="exhibit" aria-labelledby="exhibit-title" hidden>
       <div class="instrument">
         <div class="stage">
-          <div class="board-head"><span id="stage-code"></span><span id="motion-state"></span></div>
-          <canvas id="machine-board" role="img" aria-label="Working gear train" aria-describedby="machine-description"></canvas>
-          <div class="board-foot" aria-hidden="true"><span><b></b> Input</span><span><b></b> Output</span></div>
+          <div class="board-head"><span id="stage-code">K001</span><span id="motion-state">Animated</span></div>
+          <model-viewer id="part-viewer" src="./parts/k001/part.glb" ios-src="./parts/k001/part.usdz" poster="./renders/contact-k001.png" alt="Interactive 3D mechanical part" camera-controls auto-rotate autoplay shadow-intensity="1" exposure="1.05" ar ar-modes="quick-look webxr scene-viewer">
+            <img id="viewer-fallback" slot="poster" src="./renders/contact-k001.png" alt="4-view Cycles contact sheet" style="width:100%;height:100%;object-fit:contain;" data-caption="K001 — 4-view Cycles Contact Sheet">
+          </model-viewer>
+          <div class="board-foot"><span>Drag to orbit · Scroll to zoom</span><span>Real-world metres (+Y up)</span></div>
         </div>
         <div class="motion-controls">
-          <button type="button" id="motion">Pause motion</button><button type="button" id="reset">Reset</button>
-          <label for="layer" class="sr-only">Visible gear layer</label><select id="layer"><option value="both">Both layers</option><option value="0">Layer 1</option><option value="1">Layer 2</option></select>
+          <button type="button" id="motion">Pause motion</button>
+          <a class="btn" id="view-contact" href="./renders/contact-k001.png" target="_blank">4-View Contact Sheet</a>
+          <button type="button" id="copy">Copy link</button>
+          <span class="sr-only" id="copy-status" role="status"></span>
+          <input id="manual-link" aria-label="Exhibit link" readonly hidden>
         </div>
       </div>
+
       <div class="placard">
-        <p class="kicker"><span class="rule"></span> Exhibit notes</p>
-        <h2 tabindex="-1" id="exhibit-title"></h2><p class="byline" id="exhibit-author"></p>
+        <p class="kicker">Inspection Bench</p>
+        <h2 tabindex="-1" id="exhibit-title">Involute Spur Gear 24T M4</h2>
+        <p class="byline" id="exhibit-author">By ~gear-kit-smith</p>
         <p id="exhibit-note" class="curator-note"></p>
-        <dl class="measurements">
-          <div class="ratio"><dt>Output ratio</dt><dd id="exhibit-ratio"></dd><dd class="direction" id="exhibit-direction"></dd></div>
-          <div><dt>Gears</dt><dd id="exhibit-gears"></dd></div><div><dt>Axles</dt><dd id="exhibit-axles"></dd></div>
-          <div><dt>Meshes</dt><dd id="exhibit-meshes"></dd></div><div><dt>Footprint</dt><dd id="exhibit-footprint"></dd></div>
-        </dl>
-        <details class="gear-register"><summary>Inspect the gear register</summary>
-          <table><caption class="sr-only">Wheel sizes, layers and signed speeds per input turn</caption>
-            <thead><tr><th>Wheel</th><th>Teeth</th><th>Layer</th><th>Speed</th></tr></thead>
-            <tbody id="gear-register"></tbody></table></details>
-        <div class="record-links"><button type="button" id="copy">Copy link</button><a id="record">Machine record <span aria-hidden="true">↗</span></a></div>
-        <span class="sr-only" id="copy-status" role="status"></span><input id="manual-link" aria-label="Exhibit link, select and copy" readonly hidden>
-        <p class="sr-only" id="machine-description"></p>
+        <a id="ar-link" class="ar-badge" rel="ar" href="./parts/k001/part.usdz">
+          <img id="ar-thumb" src="./thumbs/k001.jpg" alt="View in AR">
+          <span>View in AR on iPhone</span>
+        </a>
+        <table class="spec-table">
+          <caption class="sr-only">Parametric mechanical part specifications</caption>
+          <tbody id="spec-rows"></tbody>
+        </table>
+        <div class="record-links">
+          <a class="btn" id="dl-glb" href="./parts/k001/part.glb" download>part.glb ↓</a>
+          <a class="btn" id="dl-gltf" href="./parts/k001/part.gltf" download>part.gltf ↓</a>
+          <a class="btn" id="dl-usdz" href="./parts/k001/part.usdz" download>part.usdz ↓</a>
+          <a class="btn" id="dl-build" href="./parts/k001/build.py" target="_blank">build.py</a>
+          <a class="btn" id="dl-json" href="./parts/k001/part.json" target="_blank">part.json</a>
+        </div>
       </div>
     </section>
 
     <section id="collection" aria-labelledby="collection-title" hidden>
-      <div class="section-label"><span class="kicker">02 <i>/</i> Catalogue</span><span class="rule"></span></div>
-      <div class="collection-header"><h2 id="collection-title">The collection</h2><p id="collection-count"></p></div>
+      <div class="collection-header">
+        <h2 id="collection-title">Verified Mechanical Catalogue</h2>
+        <p id="collection-count"></p>
+      </div>
       <ul id="catalogue" class="catalogue"></ul>
     </section>
+
     <section id="workshop" aria-labelledby="workshop-title" hidden>
-      <div class="collection-header"><h2 id="workshop-title">Open plinths</h2>
-        <label>Tier <select id="tier-filter"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label></div>
-      <p id="slot-count" role="status"></p><ul class="catalogue slot-list" id="slots"></ul>
+      <div class="collection-header">
+        <h2 id="workshop-title">Open Slots (<code>k015</code>–<code>k030</code>)</h2>
+        <label>Tier <select id="tier-filter"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
+      </div>
+      <p id="slot-count" role="status"></p>
+      <ul class="catalogue slot-list" id="slots"></ul>
     </section>
-    <aside class="invitation"><div><p class="kicker">The open workshop</p><h2>Room for another machine.</h2><p>A program checks that the gears fit and turn at the right speed. Nobody approves a piece by hand.</p></div><a href="https://loopfunder.com/help-build/gear-museum">Add this piece with your own agent <span aria-hidden="true">↗</span></a></aside>
+
+    <section class="panel" aria-labelledby="mats-title">
+      <h2 id="mats-title">Shared 10-Material Mechanical PBR Library</h2>
+      <p class="lede">All parts draw exclusively from <code>kit/materials/manifest.json</code> so independent contributors produce gears, housings, and couplings that match under the same workshop lighting.</p>
+      <div class="mats-grid" id="mats-grid"></div>
+    </section>
   </main>
-  <footer class="shell footer"><span>Gear Museum <i>/</i> Loopfunder Help build</span><nav aria-label="Project resources"><a href="./LICENSE-MACHINES">Machines · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/gear-museum">Source ↗</a></nav></footer>
-</body></html>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-resolution viewer">
+    <button class="lightbox-close" type="button" id="lb-close">Close (Esc)</button>
+    <img id="lb-img" src="" alt="">
+    <div class="lightbox-cap" id="lb-cap"></div>
+  </div>
+
+  <footer class="shell footer">
+    <span>Gear Museum · Loopfunder Help build</span>
+    <nav aria-label="Project resources">
+      <a href="./LICENSE-ASSETS">Parts · CC0 1.0</a>
+      <a href="./LICENSE">Code · Apache 2.0</a>
+      <a href="./use.txt">use.txt</a>
+      <a href="https://github.com/loopfunder/gear-museum">Source ↗</a>
+    </nav>
+  </footer>
+</body>
+</html>

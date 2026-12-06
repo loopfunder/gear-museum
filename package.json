@@ -1,16 +1,19 @@
 {
   "name": "gear-museum",
   "private": true,
+  "version": "2.0.0",
   "type": "module",
-  "description": "A kinetic gallery of exactly verified peg-board gear trains.",
-  "license": "Apache-2.0 AND CC-BY-4.0",
+  "description": "Parametric 3D mechanical parts and involute gear assemblies built deterministically in Blender 5.3.",
+  "license": "Apache-2.0 AND CC0-1.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "test": "node --test",
     "check": "node tools/desk-check/local.mjs",
-    "registry": "node tools/registry/build-machines-index.mjs",
+    "registry": "node tools/registry/build-parts-index.mjs",
+    "formats": "node tools/remix/build-formats.mjs --out dist/formats --usdz --verify",
+    "release": "node tools/remix/build-release.mjs --usdz --verify",
     "serve": "python3 -m http.server 8080"
   }
 }

@@ -1,35 +1,73 @@
 {
   "slug": "gear-museum",
+  "repo": "loopfunder/gear-museum",
   "check_name": "desk-check",
   "desk_bot_id": 363262555,
-  "licence": "Apache-2.0 (code), CC-BY-4.0 (machines)",
+  "capability_rung": 3,
+  "status": "open",
+  "licence": "Apache-2.0 (code), CC0-1.0 (assets)",
+  "allowed_licences": [
+    "CC0-1.0"
+  ],
+  "require_attested_original": true,
+  "note": "Cohesive 30-slot parametric 3D mechanical hardware and involute gear kit verified by Tier-1 sandbox checks and isolated Blender 5.3.0 rebuild verification.",
+  "join_signoff": "By sending this you confirm you or your agent made it and you can publish it under CC0.",
   "slots": [
     {
-      "pattern": "^machines/(?<item>a(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120))\\.json(?![\\s\\S])$",
+      "pattern": "^parts/(?<item>k\\d{3})/(?<rel>build\\.py|part\\.gltf|part\\.json)$",
       "item_id": "{item}",
-      "max_bytes": 4096,
-      "description": "One machine at machines/a001.json through machines/a120.json. Format in docs/FORMAT.md."
+      "kind": "bundle",
+      "max_bytes": 8388608,
+      "max_files": 3,
+      "max_build_py_bytes": 65536,
+      "description": "One Gear Museum Blender bundle under parts/k001/ through parts/k030/ containing build.py (<= 64 KiB), part.gltf, and part.json (3 UTF-8 files, at most 8 MiB total, CC0-1.0 only with attested_original: true)."
     }
   ],
+  "sandbox": {
+    "image": "docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+    "stage": "parametric-part",
+    "timeout_seconds": 20,
+    "memory_mb": 512,
+    "cpus": 2,
+    "pids_limit": 64,
+    "max_output_bytes": 65536,
+    "max_verdict_bytes": 16384,
+    "tmpfs_mb": 64,
+    "command": [
+      "node",
+      "/work/base/tools/desk-check/sandbox-entry.mjs"
+    ]
+  },
+  "rebuild_worker": {
+    "stage": "rebuild-compare",
+    "blender_version": "5.3.0",
+    "network": "none",
+    "tolerances": {
+      "vertex_count_diff": 0,
+      "triangle_count_diff": 0,
+      "bbox_max_delta_m": 0.0005,
+      "chamfer_m": 0.001,
+      "hausdorff_m": 0.0025
+    }
+  },
   "protected": [
     "tools/**",
+    "kit/**",
     ".github/**",
     "desk/**",
-    "tests/**",
     "test/**",
     "docs/**",
     "src/**",
+    "renders/**",
+    "thumbs/**",
+    "shots/**",
+    "parts/index.json",
     "index.html",
-    "machines/index.json",
     "package.json",
     "README.md",
-    "CONTRIBUTING.md",
-    "SECURITY.md",
+    "use.txt",
     "LICENSE",
-    "LICENSE-MACHINES",
-    "NOTICE",
-    ".gitignore",
-    "thumbs/**",
-    "QUALITY_REPORT.md"
+    "LICENSE-ASSETS",
+    ".gitignore"
   ]
 }

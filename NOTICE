@@ -1,11 +1,9 @@
 Gear Museum
-Copyright 2026 msanchezgrice and the contributors listed in the git history.
+Copyright 2026 msanchezgrice and contributors.
 
-The code in this repository (everything except the machine files) is licensed
+The code in this repository (tools, workflows, viewer, and tests) is licensed
 under the Apache License, Version 2.0 (see LICENSE).
 
-Each machine file under machines/ (machines/a001.json to machines/a120.json) is
-licensed under the Creative Commons Attribution 4.0 International licence
-(CC BY 4.0, see LICENSE-MACHINES). It is a contribution published under that
-licence by the GitHub account that opened the pull request adding it; credit
-that account, as listed in machines/index.json, when you reuse a machine.
+The parametric 3D mechanical part assets under parts/ (parts/k001 through
+parts/k030) and shared material textures under kit/materials/ are dedicated
+to the public domain under CC0 1.0 Universal (see LICENSE-ASSETS).

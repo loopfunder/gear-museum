@@ -1,0 +1,10 @@
+{
+  "slot": "k003",
+  "title": "Meshing Spur Gear Train Stage (16T : 32T)",
+  "note": "Grounded cast-iron dual-pillar baseplate pairing a 16-tooth steel pinion with a spoked 32-tooth brass bull gear at exact -2:1 ratio.",
+  "licence": "CC0-1.0",
+  "handle": "~gear-kit-smith",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.0"
+}

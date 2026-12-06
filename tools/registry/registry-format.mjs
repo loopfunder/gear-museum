@@ -1,100 +1,125 @@
-#!/usr/bin/env node
-import { credit, addedCredit } from './history.mjs';
-import { loadProject } from '../desk-check/lib/common.mjs';
-// Builds machines/index.json from the machine files and the git history. The file
-// is never committed: .github/workflows/main.yml builds it when the site is
-// deployed, and you build it locally to preview.
-//   node tools/registry/build-machines-index.mjs           write machines/index.json
-//   node tools/registry/build-machines-index.mjs --check   exit 1 if it would change
-//
-// Author: the GitHub handle of whoever added the file, taken from the commit
-// that added it (git log --diff-filter=A). A machine can be removed by the desk
-// and added again later, so the credit comes from the most recent addition:
-// the file as it exists now. With squash merges made through the GitHub API
-// that commit's author is the pull request author; the handle is read from the
-// noreply e-mail when present, otherwise the author name is used if it looks
-// like a handle.
-//
-// A builder without a GitHub account: the desk's GitHub App opens the pull
-// request and squash-merges it with the message "Builder: ~name". Only when
-// the adding commit was authored by that App (its noreply e-mail) and its
-// message has that exact line is the author "~name". The same line in anyone
-// else's commit is ignored.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { makeThumbs } from '../make-thumbs.mjs';
-import { inspectMachine, readMachineText } from '../desk-check/gear.mjs';
+// Shared registry index builder for gear-museum. Resolves makers from desk/credits.json or piece metadata (never git history).
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export { handleFrom, parseLog } from './history.mjs';
-export function authorFrom(record) {
-  return credit(record, loadProject(join(ROOT, 'desk/project.json')).desk_bot_id);
-}
+const CATALOG = 'parts';
+const PROBE_FILE = 'part.gltf';
+const META_FILE = 'part.json';
 
-// entries: [{ file: 'a001.json', text, email, name, message }] -> { index, skipped }
-export function buildMachinesIndex(entries, items = [], reserved = []) {
-  const byId = new Map(items.map(item => [item.item_id, item]));
-  const machines = [];
-  const skipped = [];
-  for (const entry of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
-    const id = entry.file.replace(/\.json$/, '');
-    const result = inspectMachine(entry.text, { expectedId: id });
-    if (!result.ok) {
-      skipped.push({ file: entry.file, reason: result.errors[0] });
-      continue;
-    }
-    const seed = reserved.includes(id) || /^a00[123]$/.test(id);
-    const item = byId.get(id);
-    machines.push({
-      ...result.machine,
-      author: authorFrom(entry) ?? (seed ? 'Loopfunder' : 'unknown'),
-      ...result.stats,
-      preview: `thumbs/${id}.svg`,
-      tier: item?.detail.tier,
-      rates: result.rates,
-      phase_quarters: result.phase_quarters,
-    });
-  }
-  const filled = new Set(machines.map(m => m.id));
-  const open_slots = items.filter(item => !filled.has(item.item_id) && !reserved.includes(item.item_id))
-    .map(({item_id, title, detail}) => ({id: item_id, title, ...detail}));
-  return { index: { version: 1, generated_by: 'tools/registry/build-machines-index.mjs', machines, open_slots }, skipped };
-}
-
-export function serialize(index) {
-  return `${JSON.stringify(index, null, 2)}\n`;
-}
-
-export function addedBy(file, cwd = ROOT) {
-  return addedCredit("machines/" + file, cwd);
-}
-
-export function main() {
-  const dir = join(ROOT, 'machines');
-  const files = readdirSync(dir).filter((f) => /^a(?:00[1-9]|0[1-9][0-9]|1[01][0-9]|120)\.json$/.test(f));
-  const includeHistory = !process.argv.includes('--without-history');
-  const entries = files.map((file) => ({ file, text: readMachineText(join(dir, file)), ...(includeHistory ? addedBy(file) : {}) }));
-  const itemsDir = join(ROOT, 'desk/items');
-  const items = readdirSync(itemsDir).filter(name => /^a\d{3}\.json$/.test(name)).sort()
-    .map(name => JSON.parse(readFileSync(join(itemsDir, name), 'utf8')));
-  const reserved = JSON.parse(readFileSync(join(ROOT, 'desk/kit.json'), 'utf8')).seedIds;
-  const { index, skipped } = buildMachinesIndex(entries, items, reserved);
-  makeThumbs(ROOT, process.argv.includes('--check'));
-  for (const s of skipped) console.log(`skipped ${s.file}: ${s.reason}`);
-  const next = serialize(index);
-  const target = join(dir, 'index.json');
-  let prev = '';
+function loadCredits(root) {
+  const abs = join(root, 'desk/credits.json');
+  if (!existsSync(abs)) return new Map();
   try {
-    prev = readFileSync(target, 'utf8');
-  } catch {}
-  if (process.argv.includes('--check')) {
-    if (prev !== next) {
-      console.log('machines/index.json is out of date');
-      process.exit(1);
+    const doc = JSON.parse(readFileSync(abs, 'utf8'));
+    if (doc?.schema !== 'loopfunder-desk-credits-v1' || !doc.items || typeof doc.items !== 'object') return new Map();
+    const map = new Map();
+    for (const [id, entry] of Object.entries(doc.items)) {
+      if (typeof entry?.maker === 'string' && entry.maker.trim()) map.set(id, entry.maker.trim());
     }
-    return;
+    return map;
+  } catch {
+    return new Map();
   }
-  if (prev !== next) writeFileSync(target, next);
-  console.log(`machines/index.json: ${index.machines.length} machines${prev === next ? ' (unchanged)' : ''}`);
+}
+
+function makerFromMeta(meta) {
+  if (!meta || typeof meta !== 'object') return null;
+  for (const key of ['maker', 'handle', 'author']) {
+    const val = typeof meta[key] === 'string' ? meta[key].trim() : '';
+    if (val) return val;
+  }
+  return null;
+}
+
+function summarizeGltf(gltfPath) {
+  try {
+    const doc = JSON.parse(readFileSync(gltfPath, 'utf8'));
+    const accessors = Array.isArray(doc.accessors) ? doc.accessors : [];
+    const meshes = Array.isArray(doc.meshes) ? doc.meshes : [];
+    let vertices = 0;
+    let triangles = 0;
+    for (const m of meshes) {
+      for (const p of m.primitives ?? []) {
+        const pos = p.attributes?.POSITION;
+        if (Number.isInteger(pos) && accessors[pos]) {
+          vertices += Number(accessors[pos].count || 0);
+        }
+        const idx = p.indices;
+        if (Number.isInteger(idx) && accessors[idx]) {
+          triangles += Math.floor(Number(accessors[idx].count || 0) / 3);
+        } else if (Number.isInteger(pos) && accessors[pos]) {
+          triangles += Math.floor(Number(accessors[pos].count || 0) / 3);
+        }
+      }
+    }
+    return {
+      vertices,
+      triangles,
+      materials: Array.isArray(doc.materials) ? doc.materials.length : 0,
+      animations: Array.isArray(doc.animations) ? doc.animations.length : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function buildIndexData(root, { local = false } = {}) {
+  const creditsById = loadCredits(root);
+  const deskItemsDir = join(root, 'desk/items');
+  const ids = existsSync(deskItemsDir)
+    ? readdirSync(deskItemsDir).filter((n) => /^k\d{3}\.json$/.test(n)).map((n) => n.slice(0, -5)).sort()
+    : [];
+  const items = [];
+  const credits = [];
+  const openSlots = [];
+
+  for (const id of ids) {
+    const specDoc = JSON.parse(readFileSync(join(deskItemsDir, `${id}.json`), 'utf8'));
+    const probeRel = `${CATALOG}/${id}/${PROBE_FILE}`;
+    const metaRel = `${CATALOG}/${id}/${META_FILE}`;
+    const built = existsSync(join(root, probeRel));
+    let meta = null;
+    if (built && existsSync(join(root, metaRel))) {
+      try { meta = JSON.parse(readFileSync(join(root, metaRel), 'utf8')); } catch { meta = null; }
+    }
+    const builder = !built ? null : (creditsById.get(id) ?? (local ? null : makerFromMeta(meta)));
+    const geometry = built ? summarizeGltf(join(root, probeRel)) : null;
+    const thumbRel = existsSync(join(root, 'thumbs', `${id}.jpg`)) ? `thumbs/${id}.jpg` : null;
+    const entry = {
+      id,
+      item_id: id,
+      title: meta?.title ?? specDoc.title ?? id,
+      category: specDoc.detail?.tier ?? null,
+      built,
+      builder,
+      preview: thumbRel,
+      geometry,
+      part: meta,
+    };
+    items.push(entry);
+    if (built) {
+      credits.push({ id, title: entry.title, maker: builder });
+    } else {
+      openSlots.push({
+        id,
+        title: specDoc.title,
+        tier: specDoc.detail?.tier ?? 'starter',
+        points: specDoc.points ?? 1,
+        summary: specDoc.detail?.summary ?? '',
+        effort: specDoc.detail?.effort ?? { minutes: 15, model: 'light' },
+        measures: specDoc.detail?.needs ?? specDoc.detail?.measures ?? [],
+      });
+    }
+  }
+
+  const builtCount = items.filter((i) => i.built).length;
+  return {
+    version: 2,
+    project: 'gear-museum',
+    generated_by: 'tools/registry/build-parts-index.mjs',
+    counts: { total: items.length, built: builtCount, open: items.length - builtCount },
+    credits,
+    items,
+    open_slots: openSlots,
+  };
 }
