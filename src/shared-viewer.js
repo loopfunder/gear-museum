@@ -132,6 +132,7 @@ export function createBenchViewer({ container, onPick, onAnimationState, mountVi
         camera: { azimuth: 8, elevation: 30, fov: 38 },
         placeholder: 'footprint',
         animate: true,
+        animControl: false,
         onAnimationState: (state) => {
           playing = Boolean(state?.playing);
           hasAnimations = Boolean(state?.hasAnimations);

@@ -37,6 +37,10 @@ jobs:
           set -euo pipefail
           mkdir -p _site/parts
           cp -R index.html src favicon.svg kit renders shots thumbs use.txt _site/
+          if [ -d desk/items ]; then
+            mkdir -p _site/desk
+            cp -R desk/items _site/desk/items
+          fi
           if [ -f parts/index.json ]; then cp parts/index.json _site/parts/index.json; fi
           for dir in parts/k*; do
             if [ -d "$dir" ]; then
