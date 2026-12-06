@@ -5,30 +5,26 @@
   "slot_path": "parts/k025",
   "detail": {
     "summary": "Slotted anodized pivot arm carrying a bronze-bushed 18T idler gear with locking T-bolt on a grounded base block.",
+    "tier": "standard",
     "effort": {
       "minutes": 30,
       "model": "standard"
     },
-    "tier": "standard",
-    "measures": [
+    "needs": [
       "800 to 80,000 tris",
       "footprint <= 1.0m x 1.0m, height <= 1.0m",
       "grounded at z=0 with zero floating islands",
       "shared kit/materials PBR textures only",
       "3-file bundle: build.py + part.gltf + part.json"
-    ],
-    "specs": {
-      "teeth": 18,
-      "slot_travel_mm": 35
-    }
+    ]
   },
   "spec": {
     "tier": "standard",
     "coordinate_system": "glTF +Y up (Blender +Z up), origin at base center (0,0,0), real-world meters",
     "bounds_m": {
-      "max_width_x": 1.0,
-      "max_depth_z": 1.0,
-      "max_height_y": 1.0,
+      "max_width_x": 1,
+      "max_depth_z": 1,
+      "max_height_y": 1,
       "ground_tolerance_m": 0.015,
       "center_tolerance_m": 0.25
     },
@@ -53,6 +49,10 @@
       "max_build_py_bytes": 65536,
       "max_files": 3
     },
-    "lookdev_preset": "studio_machinery"
+    "lookdev_preset": "studio_machinery",
+    "specs": {
+      "teeth": 18,
+      "slot_travel_mm": 35
+    }
   }
 }

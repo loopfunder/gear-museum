@@ -29,9 +29,22 @@ test('all 30 item specs (k001..k030), kit.json, credits.json, and plinths.json a
     assert.ok(Number.isInteger(item.points) && item.points >= 1 && item.points <= 200);
     assert.equal(typeof item.title, 'string');
     assert.ok(item.title.length >= 4 && item.title.length <= 120);
-    assert.ok(item.detail && typeof item.detail.summary === 'string' && item.detail.summary.length > 20);
+    assert.ok(item.detail && typeof item.detail.summary === 'string' && item.detail.summary.length >= 20 && item.detail.summary.length <= 600);
     assert.ok(['starter', 'standard', 'showcase'].includes(item.detail.tier));
-    assert.ok(Number.isInteger(item.detail.effort?.minutes) && item.detail.effort.minutes > 0);
+    assert.ok(Number.isInteger(item.detail.effort?.minutes) && item.detail.effort.minutes >= 1 && item.detail.effort.minutes <= 600);
+    assert.ok(['light', 'standard', 'heavy'].includes(item.detail.effort?.model));
+    const allowedDetailKeys = new Set(['summary', 'tier', 'effort', 'preview', 'needs']);
+    for (const key of Object.keys(item.detail)) {
+      assert.ok(allowedDetailKeys.has(key), `${id} detail.${key} is not allowed by desk-detail contract`);
+    }
+    if (item.detail.needs !== undefined) {
+      assert.ok(Array.isArray(item.detail.needs) && item.detail.needs.length >= 1 && item.detail.needs.length <= 8);
+      for (const line of item.detail.needs) {
+        assert.ok(typeof line === 'string' && line.length >= 1 && line.length <= 120);
+      }
+    }
+    assert.ok(Buffer.byteLength(JSON.stringify(item.detail), 'utf8') <= 4000);
+    assert.ok(item.spec.specs && typeof item.spec.specs === 'object' && Object.keys(item.spec.specs).length > 0, `${id} missing spec.specs`);
     assert.deepEqual([...item.spec.allowed_materials].sort(), validMats);
     assert.equal(item.spec.limits.max_bytes, 8388608);
     assert.equal(item.spec.limits.max_files, 3);

@@ -100,7 +100,7 @@ async function paintExhibit(part) {
   const tbody = byId('spec-rows');
   if (tbody) {
     const rows = [];
-    const specs = specDoc?.detail?.specs ?? {};
+    const specs = specDoc?.spec?.specs ?? specDoc?.detail?.specs ?? {};
     for (const [k, v] of Object.entries(specs)) {
       if (v != null) rows.push([k.replace(/_/g, ' '), String(v)]);
     }

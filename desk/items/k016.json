@@ -5,30 +5,26 @@
   "slot_path": "parts/k016",
   "detail": {
     "summary": "Precision 30-tooth GT2 synchronous belt pulley with dual retaining flanges, keyed hub, and set screws.",
+    "tier": "starter",
     "effort": {
       "minutes": 15,
       "model": "light"
     },
-    "tier": "starter",
-    "measures": [
+    "needs": [
       "400 to 80,000 tris",
       "footprint <= 1.0m x 1.0m, height <= 1.0m",
       "grounded at z=0 with zero floating islands",
       "shared kit/materials PBR textures only",
       "3-file bundle: build.py + part.gltf + part.json"
-    ],
-    "specs": {
-      "pitch_mm": 2.0,
-      "teeth": 30
-    }
+    ]
   },
   "spec": {
     "tier": "starter",
     "coordinate_system": "glTF +Y up (Blender +Z up), origin at base center (0,0,0), real-world meters",
     "bounds_m": {
-      "max_width_x": 1.0,
-      "max_depth_z": 1.0,
-      "max_height_y": 1.0,
+      "max_width_x": 1,
+      "max_depth_z": 1,
+      "max_height_y": 1,
       "ground_tolerance_m": 0.015,
       "center_tolerance_m": 0.25
     },
@@ -53,6 +49,10 @@
       "max_build_py_bytes": 65536,
       "max_files": 3
     },
-    "lookdev_preset": "studio_machinery"
+    "lookdev_preset": "studio_machinery",
+    "specs": {
+      "pitch_mm": 2,
+      "teeth": 30
+    }
   }
 }

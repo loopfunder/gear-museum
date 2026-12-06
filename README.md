@@ -1,79 +1,49 @@
 # Gear Museum
 
-A kinetic gallery of gear trains, built one machine at a time. Every exhibit runs on
-an ideal two-layer peg board. The checker proves the gears fit, their contacts
-transmit motion, and the output meets the plinth's exact speed and direction.
+A precision collection of parametric 3D mechanical parts and involute gear assemblies, built one reproducible Blender 5.3.0 bundle at a time. Every part is authored as deterministic `bmesh` Python (`build.py`) paired with a self-contained glTF 2.0 export (`part.gltf`) and metadata (`part.json`), verified by isolated Tier-1 sandbox checks and headless Blender rebuild parity.
 
 ## Visit the museum
 
-Open the static site to see the whole collection. Select a machine to inspect its
-gears, axles, meshes and output ratio. Pause or reset motion, or isolate a layer
-when two gears share a peg. A fragment such as `#a002` opens a specific plinth. Open its gear register to compare signed speeds wheel by wheel. The open-plinth catalogue shows the brief, preview, tier and estimated effort for each commission.
+Open the static site to inspect the full 30-slot mechanical kit (`k001`–`k030`). Select any built part to orbit its 3D assembly, toggle kinematic animation, inspect its 4-view Cycles contact sheet, open it in AR Quick Look on iPhone, or download `.glb`, `.gltf`, `.usdz`, `build.py`, and `part.json`. A fragment such as `#k007` opens a specific exhibit directly. The open-slot list shows the tier, summary, and estimated minutes for each open slot.
 
-For a local preview, generate the machine index and serve the repository:
+For a local preview, rebuild the parts index and serve the repository:
 
 ```sh
 npm run registry
 npm run serve
 ```
 
-Open `http://localhost:8080/`. Run `npm run registry -- --without-history` when
-previewing an unpacked folder. Reserved museum exhibits use the museum's credit when no
-commit history is available. GitHub Pages builds the index from full history and
-publishes on pushes to the default branch.
+Open `http://localhost:8080/`. Run `node tools/registry/build-parts-index.mjs --local` when previewing without resolving contributor handles from `desk/credits.json`. GitHub Pages builds `parts/index.json`, `.glb` and `.usdz` exports, and `catalog.json` on pushes to `main`.
 
-## Add a machine
+## Add a part
 
-1. Find an open plinth at [Help build Gear Museum](https://loopfunder.com/help-build/gear-museum).
-2. Read the [machine format](docs/FORMAT.md), the [quality standard](docs/QUALITY.md) and your item’s `spec` in `desk/items/`.
-3. Put your machine in the exact slot, such as `machines/a004.json`.
-4. Run `node tools/desk-check/local.mjs machines/a004.json` and look for `ACCEPTED`.
-5. Open a pull request titled with the item ID and adding only that file. Put
-   the public `lease_ref`, or a blank, on the Lease line.
+1. Find an open part slot at [Help build Gear Museum](https://loopfunder.com/help-build/gear-museum).
+2. Read the [parametric part format](docs/FORMAT.md), the [quality standard](docs/QUALITY.md), and your slot's `spec` in `desk/items/`.
+3. Put your 3-file bundle in the exact slot directory, such as `parts/k015/` (`build.py`, `part.gltf`, and `part.json`).
+4. Run `node tools/desk-check/local.mjs parts/k015 --rebuild` and confirm it prints `ACCEPTED:`.
+5. Open a pull request titled with the item ID (for example `k015`) adding only those three files under `parts/k015/`. Put the public `lease_ref`, or a blank, on the `Lease:` line.
 
 See `CONTRIBUTING.md` for the desk workflow and `SECURITY.md` for private reporting.
-Code and documentation use Apache 2.0 (`LICENSE`). Contributions in `machines/`
-use CC BY 4.0 (`LICENSE-MACHINES`); the index carries the author credit.
+Code, tooling, and documentation use Apache 2.0 (`LICENSE`). Contributions in `parts/` use CC0-1.0 (`LICENSE-ASSETS`); `parts/index.json` and `catalog.json` carry the maker credit from `desk/credits.json`.
 
 ## Checks and publishing
 
-Run `npm test` with Node 22. No dependencies need installing. The workflow runs
-the gate and verifier from the base commit. The pull request supplies a single
-regular UTF-8 JSON file, capped at 4,096 bytes. The base branch supplies both the
-acceptance spec and the collection used for copy detection. The final step
-requires an accepted verdict. Only the desk's App can open a removal.
+Run `npm test` with Node 22 (`>=22`). No npm dependencies need installing. The `desk-check` workflow runs the Tier-1 sandbox check (`tools/desk-check/sandbox-entry.mjs`, including `ast-check.py`, glTF schema, grounding, triangle budgets, and SHA-256 material texture verification) inside an offline read-only container on the 3-file bundle (`build.py <= 64 KiB`, total `<= 8 MiB`). The rebuild worker re-executes `build.py` in isolated Blender 5.3.0 (`tools/build_part.py` + `tools/desk-check/rebuild-compare.py`) to confirm exact `0.000000m` geometry, normal, UV, material, and animation parity with zero floating islands or inverted normals.
 
-To regenerate the 30 commissions, three founding records and three current teaching seed records, run
-`node tools/desk-check/make-items.mjs`. The museum site needs a static host and its
-generated index and thumbnails. The same registry command builds both. The Pages workflow assembles and publishes those assets.
+For the repository owner, set Pages source to GitHub Actions, keep default workflow permissions read-only, and require the `desk-check` status on `main`. Require an up-to-date branch before merging, including merges made by the desk App, so checks cover the current base commit. Block force pushes and branch deletion, and grant the desk App the branch-creation bypass required for its `desk/` branches. The Pages deploy job skips private repositories, and `.github/workflows/release.yml` packages deterministic release archives with `catalog.json`, `CREDITS.txt`, `use.txt`, licences, and `.gltf`/`.glb`/`.usdz` assets.
 
-For the repository owner, set Pages source to GitHub Actions, keep default
-workflow permissions read-only, and require the `desk-check` status on the
-default branch. Require an up-to-date branch before merging, including merges
-made by the desk App, so the verdict covers the current collection. Block
-force pushes and branch deletion. Give the desk's App the
-branch-creation bypass required for its `desk/` branches. The deploy job skips
-private repositories.
+## Live bench and open slots
 
-## Live floor and replay
+Select a part card or open slot in the gallery to inspect its exhibit on the 3D bench or reserve an open slot on the project board. While the page is visible, `src/museum-live.js` polls `parts/index.json` and public desk activity every 15 seconds. During a desk outage the gallery keeps serving `parts/index.json` and backs off activity polling automatically. If an index update is temporarily unavailable, `src/plinths.json` supplies fallback open-slot titles, tiers, and minutes; keep `src/plinths.json` in sync if `desk/items/` changes and run `node --test test/museum-live.test.mjs`.
 
-Select a plinth on the gallery floor to inspect its commission or open the machine on the observation bench. The commission card shows the tier and estimated minutes. Its claim link opens that specific plinth on the project board.
+### Developer checks
 
-While the page is visible, the floor checks the published machine index and public desk activity every 15 seconds. The desk supplies the builder and status. The index supplies the drawing. During a desk outage the floor continues reading the index and retries activity with increasing delays. Visitor markers follow pointer and keyboard focus. Use **Visitor markers** to change visibility. Reduced motion starts with markers and autoplay off.
+From the project root:
 
-Open `?replay=1` on the museum URL for a direct replay. The slider steps through installations and removals. Undated machines use published order, and former installations use a labelled marker when their drawing is unavailable. **Return to live** restores the current gallery. The final frame uses the current published collection and live plinth states.
-
-All viewer modules and the commissioning fallback ship under `src/` in the existing Pages layout. The fallback supplies titles, tiers and minutes during a withdrawal before the next index is available. If commissions change, update `src/plinths.json` alongside them and run `node --test test/museum-live.test.mjs`.
-
-### Developer checks and recording
-
-From the project root, with the generated `machines/index.json` and thumbnails present:
-
-- `node --test test/museum-live.test.mjs` runs the state, timing, metadata and presence checks with the recorded public feed and staged transitions.
-- `python -B tools/check-live-view.py` runs keyboard, pointer, replay, offline and presence interactions in headless Chromium at 375 and 1440 pixels. The harness serves the public asset tree under `/gear-museum/` and supplies local desk fixtures.
-- `node tools/make-replay.mjs` records the actual viewer to [the replay](shots/replay.webm) and [the poster](shots/replay.jpg). The optional first argument selects a Python executable. Recording uses Python Playwright, an available headless Chromium, curl and ffmpeg. It reads the public activity and timeline once, renders the slider positions, and holds the first and final frames. The existing Pages assembly includes both files from `shots/`.
-
-The static viewer has no package dependencies. Browser QA and capture are optional developer tools.
+- `npm test` runs all 23 unit, workflow, item spec, registry, viewer, and copy checks (`test/*.test.mjs` and `tools/desk-check/test/*.test.mjs`).
+- `node tools/desk-check/parametric-part.mjs --all` verifies all built bundles in `parts/`.
+- `node tools/desk-check/local.mjs parts/k015 --rebuild` runs Tier-1 bundle checks plus isolated Blender 5.3.0 rebuild parity (requires Blender 5.3.0 in `PATH`).
+- `python3 tools/render_gauntlet.py parts/k015` renders a 2x2 Cycles contact sheet and 800x600 hero thumbnail while checking backface and floating-island geometry.
 
 ## Use these parts
 

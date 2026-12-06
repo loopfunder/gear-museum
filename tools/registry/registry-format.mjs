@@ -107,7 +107,7 @@ export function buildIndexData(root, { local = false } = {}) {
         points: specDoc.points ?? 1,
         summary: specDoc.detail?.summary ?? '',
         effort: specDoc.detail?.effort ?? { minutes: 15, model: 'light' },
-        measures: specDoc.detail?.measures ?? [],
+        measures: specDoc.detail?.needs ?? specDoc.detail?.measures ?? [],
       });
     }
   }
