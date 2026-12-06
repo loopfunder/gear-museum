@@ -84,12 +84,16 @@ h1 em { font-style: normal; color: var(--gold); }
   display: flex; flex-direction: column;
 }
 .board-head, .board-foot {
-  display: flex; justify-content: space-between; align-items: center; padding: 8px 12px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 8px 12px;
   font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--surface-2);
 }
-model-viewer {
-  width: 100%; height: 400px; background: #0d0f13; display: block;
+.bench-stage {
+  width: 100%; height: 420px; background: #e3e0da; position: relative;
 }
+.placard-actions {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;
+}
+.placard-actions .ar-badge { margin-bottom: 0; }
 .motion-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
 button, .btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 8px;
