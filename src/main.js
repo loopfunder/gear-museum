@@ -379,3 +379,37 @@ byId('copy')?.addEventListener('click', async () => {
 
 document.addEventListener('visibilitychange', () => watch(!document.hidden));
 watch(!document.hidden);
+
+let gearPlayground = null;
+async function setViewMode(mode) {
+  const isPg = mode === 'playground';
+  const tabShowcase = byId('tab-showcase');
+  const tabPlayground = byId('tab-playground');
+  const showcaseView = byId('showcase-view');
+  const playgroundView = byId('playground-view');
+  const pgRoot = byId('gear-playground-root');
+  if (!tabShowcase || !tabPlayground || !showcaseView || !playgroundView || !pgRoot) return;
+  tabShowcase.setAttribute('aria-selected', String(!isPg));
+  tabPlayground.setAttribute('aria-selected', String(isPg));
+  showcaseView.hidden = isPg;
+  playgroundView.hidden = !isPg;
+  if (isPg) {
+    if (!gearPlayground) {
+      const { createGearPlayground } = await import('./gear-playground.js');
+      gearPlayground = createGearPlayground({ container: pgRoot });
+      window.__gearPlayground = gearPlayground;
+    }
+    await gearPlayground.open();
+  }
+}
+
+byId('tab-showcase')?.addEventListener('click', () => void setViewMode('showcase'));
+byId('tab-playground')?.addEventListener('click', () => void setViewMode('playground'));
+byId('nav-playground')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  void setViewMode('playground');
+});
+
+if (new URLSearchParams(location.search).get('mode') === 'playground' || location.hash === '#playground') {
+  void setViewMode('playground');
+}
