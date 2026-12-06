@@ -33,7 +33,7 @@ export function presence(draw, load = () => import('https://loopfunder.com/js/wo
             const peers = [];
             for (const v of state.visitors.slice(0, 100)) {
               if (!v || v.key === state.selfKey || !Number.isFinite(v.x) || !Number.isFinite(v.y)) continue;
-              peers.push({ x: clamp(v.x), y: clamp(v.y), slot: /^a\d{3}$/.test(v.slot) ? v.slot : null,
+              peers.push({ x: clamp(v.x), y: clamp(v.y), slot: /^k\d{3}$/.test(v.slot) ? v.slot : null,
                 label: typeof v.handle === 'string' && /^[a-z0-9][a-z0-9-]{0,38}$/i.test(v.handle) ? v.handle : 'a visitor' });
               if (peers.length === 50) break;
             }
@@ -49,7 +49,7 @@ export function presence(draw, load = () => import('https://loopfunder.com/js/wo
       return queue;
     },
     move(next) {
-      if (!wanted || !Number.isFinite(next.x) || !Number.isFinite(next.y) || !/^a\d{3}$/.test(next.slot)) return;
+      if (!wanted || !Number.isFinite(next.x) || !Number.isFinite(next.y) || !/^k\d{3}$/.test(next.slot)) return;
       point = { x: clamp(next.x), y: clamp(next.y), slot: next.slot };
       if (timer === undefined && channel) timer = setTimeout(send, Math.max(0, 200 - (performance.now() - last)));
     },

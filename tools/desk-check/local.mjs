@@ -1,55 +1,66 @@
+#!/usr/bin/env node
+// Local contributor check for Gear Museum parametric 3-file bundles (parts/kXXX).
+import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, realpathSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { basename, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import {
-  decodeUtf8, finish, isProtected, isSafePath, loadProject, matchSlot, FileLimitError, readBoundedFile, safeText,
-} from './lib/common.mjs';
+import { checkParametricBundle } from './parametric-part.mjs';
+import { finish, isProtected, isSafePath, loadProject, matchSlot, safeText } from './lib/common.mjs';
 
-export function readLocalSlot(root, file, project) {
-  const path = relative(root, file).split(sep).join('/');
-  const bad = isSafePath(path);
+export function readLocalBundle(root, dir, project) {
+  const relDir = relative(root, dir).split(sep).join('/');
+  const bad = isSafePath(relDir);
   if (bad) throw new Error(`bad path: ${bad}`);
-  const match = matchSlot(project, path);
-  if (isProtected(project, path)) throw new Error(`path ${path} is protected`);
-  if (!match) throw new Error(`not a slot path this project accepts: ${path}`);
-  let current = root;
-  const parts = path.split('/');
-  for (const [i, segment] of parts.entries()) {
-    current = join(current, segment);
-    const st = lstatSync(current);
-    if (st.isSymbolicLink()) throw new Error('the slot path must not contain a symlink');
-    if (i < parts.length - 1 && (!st.isDirectory() || existsSync(join(current, '.git')))) {
-      throw new Error('the slot path must not traverse a submodule or non-directory');
-    }
-    if (i === parts.length - 1 && !st.isFile()) throw new Error('the slot must be a regular file');
-  }
-  if (realpathSync(file) !== join(realpathSync(root), path)) throw new Error('the file resolved outside its slot path');
-  let bytes;
-  try {
-    bytes = readBoundedFile(file, match.slot.max_bytes, { nonExecutable: true });
-  } catch (error) {
-    if (error instanceof FileLimitError) throw new Error(`too large to verify: file exceeds ${match.slot.max_bytes} bytes`);
-    throw error;
-  }
-  if (!bytes.length) throw new Error('file is empty');
-  const decoded = decodeUtf8(bytes);
-  if (decoded.reason) throw new Error(decoded.reason);
-  return { root, file, path, itemId: match.itemId, groups: match.groups, text: decoded.text };
+  const probe = `${relDir}/part.gltf`;
+  const match = matchSlot(project, probe);
+  if (isProtected(project, probe)) throw new Error(`path ${relDir} is protected`);
+  if (!match) throw new Error(`not a bundle slot path this project accepts: ${relDir}`);
+  const st = lstatSync(dir);
+  if (st.isSymbolicLink() || !st.isDirectory()) throw new Error('the slot path must be a regular directory');
+  if (realpathSync(dir) !== join(realpathSync(root), relDir)) throw new Error('the directory resolved outside its slot path');
+  return { root, dir, relDir, itemId: match.itemId };
 }
 
 async function main() {
   try {
-    const { positionals, values } = parseArgs({ allowPositionals: true, options: { docker: { type: 'boolean' } } });
-    if (positionals.length !== 1) throw new Error('usage: node tools/desk-check/local.mjs <slot file> [--docker]');
+    const { positionals, values } = parseArgs({
+      allowPositionals: true,
+      options: { rebuild: { type: 'boolean' } },
+    });
+    if (positionals.length !== 1) throw new Error('usage: node tools/desk-check/local.mjs <parts/kXXX> [--rebuild]');
     const root = fileURLToPath(new URL('../../', import.meta.url));
-    const submission = readLocalSlot(root, resolve(positionals[0]), loadProject(join(root, 'desk/project.json')));
-    const { runTemplateCheck } = await import('./template-check.mjs');
-    console.log(`Slot: ${submission.path} | Pull request title must be exactly: ${submission.itemId}`);
-    return finish(null, await runTemplateCheck({ ...submission, docker: values.docker === true }));
+    const project = loadProject(join(root, 'desk/project.json'));
+    const bundleDir = resolve(positionals[0]);
+    const info = readLocalBundle(root, bundleDir, project);
+    console.log(`Slot: ${info.relDir} | Pull request title must be exactly: ${info.itemId}`);
+
+    const verdict = checkParametricBundle(bundleDir, { slot: info.itemId });
+    if (verdict.status !== 'ACCEPTED') {
+      return finish(null, { accepted: false, reason: verdict.errors[0] || 'Bundle rejected' });
+    }
+
+    if (values.rebuild) {
+      const cmp = spawnSync('python3', [join(root, 'tools/desk-check/rebuild-compare.py'), bundleDir], {
+        encoding: 'utf8',
+      });
+      if (cmp.status !== 0) {
+        return finish(null, { accepted: false, reason: safeText(cmp.stdout || cmp.stderr || 'Rebuild comparison failed') });
+      }
+      console.log(cmp.stdout.trim());
+    }
+
+    const m = verdict.metrics;
+    return finish(null, {
+      accepted: true,
+      item_id: info.itemId,
+      summary: `${info.itemId} (${m.triangles} tris, ${m.materials} mats, ${(m.total_bundle_bytes / 1024).toFixed(1)} KiB)`,
+    });
   } catch (error) {
     return finish(null, { accepted: false, reason: safeText(error.message) });
   }
 }
 
-if (import.meta.main) process.exitCode = await main();
+if (import.meta.main || (process.argv[1] && existsSync(process.argv[1]) && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url)))) {
+  process.exitCode = await main();
+}

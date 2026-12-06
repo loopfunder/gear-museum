@@ -1,0 +1,10 @@
+{
+  "slot": "k014",
+  "title": "Worm & Worm Wheel Reduction Stage (2-Start : 24T)",
+  "note": "Cast-iron open gearbox saddle supporting a two-start hardened steel helical worm meshing with a 24-tooth concave-throated phosphor bronze worm wheel at 12:1 ratio.",
+  "licence": "CC0-1.0",
+  "handle": "~gear-kit-smith",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.0"
+}

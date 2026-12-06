@@ -1,0 +1,10 @@
+{
+  "slot": "k006",
+  "title": "Straight Bevel Gear Pair (16T : 24T, 90 deg)",
+  "note": "Orthogonal cast-iron L-frame gearbox holding a 16-tooth hardened chrome bevel pinion meshing at 90 degrees with a 24-tooth phosphor bronze bevel gear.",
+  "licence": "CC0-1.0",
+  "handle": "~gear-kit-smith",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.0"
+}

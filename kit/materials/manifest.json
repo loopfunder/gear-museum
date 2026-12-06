@@ -1,0 +1,504 @@
+{
+  "kit": "gear-museum",
+  "version": 1,
+  "licence": "CC0-1.0",
+  "material_count": 10,
+  "texture_count": 30,
+  "materials": {
+    "machined_steel": {
+      "id": "machined_steel",
+      "title": "Precision Machined C45 Steel",
+      "textures": {
+        "albedo": {
+          "file": "machined_steel_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 16520,
+          "sha256": "524201aa6d490dbd6227362bb53a3ca2be29553866a3401fd0170f01eb33fe05"
+        },
+        "metallic_roughness": {
+          "file": "machined_steel_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 16306,
+          "sha256": "6ef7e6cca8bbd95b83bdefaa2bc797de040deedb362a4e6ef7f308dbf02d5920"
+        },
+        "normal": {
+          "file": "machined_steel_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 44784,
+          "sha256": "2fea019bc760297c2f5cc7747b4b919d7efe4848b72daee0bcffce86e1f0e23b"
+        }
+      },
+      "properties": {}
+    },
+    "hardened_chrome": {
+      "id": "hardened_chrome",
+      "title": "Mirror-Honed Hardened Chrome Shafting",
+      "textures": {
+        "albedo": {
+          "file": "hardened_chrome_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 15037,
+          "sha256": "dc902c744a2d4fceb5c20c7614130ece6d8824d8aac6ffc1cd31bca971976d4c"
+        },
+        "metallic_roughness": {
+          "file": "hardened_chrome_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 14301,
+          "sha256": "91366fa9c5ec5ea6cb4b5dd75c9b7ca502cb038b24d13b14c6f47c6cda8d027e"
+        },
+        "normal": {
+          "file": "hardened_chrome_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 35411,
+          "sha256": "bcc018e49d5ca393bd5b515cc9b75181ae9e033a21bc4a465b1092cce92b68d8"
+        }
+      },
+      "properties": {}
+    },
+    "brushed_brass": {
+      "id": "brushed_brass",
+      "title": "Brushed C360 Clockwork Brass",
+      "textures": {
+        "albedo": {
+          "file": "brushed_brass_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 17175,
+          "sha256": "2187aa69e4ff5a96d086bd9e5a75a781166d8e9f3bf296653949983d79b5130d"
+        },
+        "metallic_roughness": {
+          "file": "brushed_brass_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 15877,
+          "sha256": "f38549c6e3b09dfdc22a1bf246a833c4fc6eb90314afcfc13afbe368a6506919"
+        },
+        "normal": {
+          "file": "brushed_brass_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 44404,
+          "sha256": "a97cd6595297d13b1eb8efe442c41f6dd9a58c9076ccb5c6a44ba7f5693cf3f9"
+        }
+      },
+      "properties": {}
+    },
+    "phosphor_bronze": {
+      "id": "phosphor_bronze",
+      "title": "High-Load Phosphor Bronze Gear Alloy",
+      "textures": {
+        "albedo": {
+          "file": "phosphor_bronze_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 18742,
+          "sha256": "d2534ef9bda2260255ad8b4c619fb116d1090d64b2a07401b04325f489042b5d"
+        },
+        "metallic_roughness": {
+          "file": "phosphor_bronze_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 18495,
+          "sha256": "926aac742cbddf7bdcd62b781558f745e696daba48a9ff9c8ad76494e9711907"
+        },
+        "normal": {
+          "file": "phosphor_bronze_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 48782,
+          "sha256": "d12a51e496dc62d3db7c50f30db6330f99703f5f825401a75c70807dd668c7ab"
+        }
+      },
+      "properties": {}
+    },
+    "cast_iron_housing": {
+      "id": "cast_iron_housing",
+      "title": "Sand-Cast Charcoal Machinery Iron",
+      "textures": {
+        "albedo": {
+          "file": "cast_iron_housing_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 15238,
+          "sha256": "010586263b422271a995d6b46eedaa0dccf4ef4f82e3ef0d705b9c1770ddb962"
+        },
+        "metallic_roughness": {
+          "file": "cast_iron_housing_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 27817,
+          "sha256": "a55dd737468ec74d7034677dd90c854619e511d9f0558c2101269a13f9dbb947"
+        },
+        "normal": {
+          "file": "cast_iron_housing_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 74982,
+          "sha256": "483b5df239799c01e4dc3073cab985c7689f30dfe40a858b81596c1db009ab30"
+        }
+      },
+      "properties": {}
+    },
+    "anodized_aluminum_dark": {
+      "id": "anodized_aluminum_dark",
+      "title": "Bead-Blasted Dark Anodized 6061 Aluminum",
+      "textures": {
+        "albedo": {
+          "file": "anodized_aluminum_dark_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 13534,
+          "sha256": "aa6d7f4e6d9855f50525190afd1958fdf5a299843aa6095ffb41d426c16bf363"
+        },
+        "metallic_roughness": {
+          "file": "anodized_aluminum_dark_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 19210,
+          "sha256": "bec283d4be852d3b423db3673c3de328a246c91871242841fdfff28afbdd5e4d"
+        },
+        "normal": {
+          "file": "anodized_aluminum_dark_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 50903,
+          "sha256": "68b761ce30bd8ac5126b142d0f38a48f8a5415895adb2b2139c906ae1bd7585e"
+        }
+      },
+      "properties": {}
+    },
+    "anodized_aluminum_cobalt": {
+      "id": "anodized_aluminum_cobalt",
+      "title": "Cobalt Blue Anodized 6061 Aluminum",
+      "textures": {
+        "albedo": {
+          "file": "anodized_aluminum_cobalt_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 16050,
+          "sha256": "50a4fd7121ec2658aeca45c63914a3e452520232f07f0b17803f4baa6c864da4"
+        },
+        "metallic_roughness": {
+          "file": "anodized_aluminum_cobalt_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 19757,
+          "sha256": "37edc4b0b8fe2f6662714fabd3bc2a6241ceac465c31364f3122c953f6907743"
+        },
+        "normal": {
+          "file": "anodized_aluminum_cobalt_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 41736,
+          "sha256": "31dba12d0bcefd23babf38b1a7630aa5b9e1090000040c02e425449b9d45c3b9"
+        }
+      },
+      "properties": {}
+    },
+    "oxide_black_steel": {
+      "id": "oxide_black_steel",
+      "title": "Black-Oxide High-Tensile Steel",
+      "textures": {
+        "albedo": {
+          "file": "oxide_black_steel_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 9424,
+          "sha256": "a8623f8afbb54e340bf76ad023db0862c09d84e84ba6dbb7e9b4dcc8b83dd7ee"
+        },
+        "metallic_roughness": {
+          "file": "oxide_black_steel_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 27721,
+          "sha256": "140c8bb4b75b95da677ae089fae1f48ebd19ae8d506b61a356773aed355e7ad4"
+        },
+        "normal": {
+          "file": "oxide_black_steel_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 47432,
+          "sha256": "8685512c862dc452c9a76ed51c6ab7e4e8537f58f5b348b7294f98ee50437135"
+        }
+      },
+      "properties": {}
+    },
+    "matte_nitrile_rubber": {
+      "id": "matte_nitrile_rubber",
+      "title": "Molded Nitrile Elastomer",
+      "textures": {
+        "albedo": {
+          "file": "matte_nitrile_rubber_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 14913,
+          "sha256": "5905d560e98d900fab7b2c5a729f59d2af8f8b6f9923f84583d53b5ea2e95b86"
+        },
+        "metallic_roughness": {
+          "file": "matte_nitrile_rubber_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 22820,
+          "sha256": "00a056a23b01bac137c01efe482637fc7cc94870c430ec920ffbe317afc25202"
+        },
+        "normal": {
+          "file": "matte_nitrile_rubber_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 93342,
+          "sha256": "9699cf6cd95e387375768476e5a6026d37a37cb013c18578be6599f5c9122e98"
+        }
+      },
+      "properties": {}
+    },
+    "ceramic_bearing_white": {
+      "id": "ceramic_bearing_white",
+      "title": "Precision Silicon-Nitride White Ceramic",
+      "textures": {
+        "albedo": {
+          "file": "ceramic_bearing_white_albedo.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 16884,
+          "sha256": "62adadb419b14f5b46503527bc8c45bf73522a45525283a67a61a31e4e95ded5"
+        },
+        "metallic_roughness": {
+          "file": "ceramic_bearing_white_mr.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 10629,
+          "sha256": "8ca77dc8b9e528eea9a5b6ccb5ef16449ed94121116ab28e32d5e730e7ca9bad"
+        },
+        "normal": {
+          "file": "ceramic_bearing_white_normal.jpg",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 31618,
+          "sha256": "c5f55b716becb2c82d3e6c50a12eac1bf2441bef04b8f255c9e35105aa63f2af"
+        }
+      },
+      "properties": {
+        "clearcoat": 0.65,
+        "clearcoat_roughness": 0.06
+      }
+    }
+  },
+  "allowed_sha256": {
+    "524201aa6d490dbd6227362bb53a3ca2be29553866a3401fd0170f01eb33fe05": {
+      "material": "machined_steel",
+      "role": "albedo",
+      "file": "machined_steel_albedo.jpg",
+      "bytes": 16520
+    },
+    "6ef7e6cca8bbd95b83bdefaa2bc797de040deedb362a4e6ef7f308dbf02d5920": {
+      "material": "machined_steel",
+      "role": "metallic_roughness",
+      "file": "machined_steel_mr.jpg",
+      "bytes": 16306
+    },
+    "2fea019bc760297c2f5cc7747b4b919d7efe4848b72daee0bcffce86e1f0e23b": {
+      "material": "machined_steel",
+      "role": "normal",
+      "file": "machined_steel_normal.jpg",
+      "bytes": 44784
+    },
+    "dc902c744a2d4fceb5c20c7614130ece6d8824d8aac6ffc1cd31bca971976d4c": {
+      "material": "hardened_chrome",
+      "role": "albedo",
+      "file": "hardened_chrome_albedo.jpg",
+      "bytes": 15037
+    },
+    "91366fa9c5ec5ea6cb4b5dd75c9b7ca502cb038b24d13b14c6f47c6cda8d027e": {
+      "material": "hardened_chrome",
+      "role": "metallic_roughness",
+      "file": "hardened_chrome_mr.jpg",
+      "bytes": 14301
+    },
+    "bcc018e49d5ca393bd5b515cc9b75181ae9e033a21bc4a465b1092cce92b68d8": {
+      "material": "hardened_chrome",
+      "role": "normal",
+      "file": "hardened_chrome_normal.jpg",
+      "bytes": 35411
+    },
+    "2187aa69e4ff5a96d086bd9e5a75a781166d8e9f3bf296653949983d79b5130d": {
+      "material": "brushed_brass",
+      "role": "albedo",
+      "file": "brushed_brass_albedo.jpg",
+      "bytes": 17175
+    },
+    "f38549c6e3b09dfdc22a1bf246a833c4fc6eb90314afcfc13afbe368a6506919": {
+      "material": "brushed_brass",
+      "role": "metallic_roughness",
+      "file": "brushed_brass_mr.jpg",
+      "bytes": 15877
+    },
+    "a97cd6595297d13b1eb8efe442c41f6dd9a58c9076ccb5c6a44ba7f5693cf3f9": {
+      "material": "brushed_brass",
+      "role": "normal",
+      "file": "brushed_brass_normal.jpg",
+      "bytes": 44404
+    },
+    "d2534ef9bda2260255ad8b4c619fb116d1090d64b2a07401b04325f489042b5d": {
+      "material": "phosphor_bronze",
+      "role": "albedo",
+      "file": "phosphor_bronze_albedo.jpg",
+      "bytes": 18742
+    },
+    "926aac742cbddf7bdcd62b781558f745e696daba48a9ff9c8ad76494e9711907": {
+      "material": "phosphor_bronze",
+      "role": "metallic_roughness",
+      "file": "phosphor_bronze_mr.jpg",
+      "bytes": 18495
+    },
+    "d12a51e496dc62d3db7c50f30db6330f99703f5f825401a75c70807dd668c7ab": {
+      "material": "phosphor_bronze",
+      "role": "normal",
+      "file": "phosphor_bronze_normal.jpg",
+      "bytes": 48782
+    },
+    "010586263b422271a995d6b46eedaa0dccf4ef4f82e3ef0d705b9c1770ddb962": {
+      "material": "cast_iron_housing",
+      "role": "albedo",
+      "file": "cast_iron_housing_albedo.jpg",
+      "bytes": 15238
+    },
+    "a55dd737468ec74d7034677dd90c854619e511d9f0558c2101269a13f9dbb947": {
+      "material": "cast_iron_housing",
+      "role": "metallic_roughness",
+      "file": "cast_iron_housing_mr.jpg",
+      "bytes": 27817
+    },
+    "483b5df239799c01e4dc3073cab985c7689f30dfe40a858b81596c1db009ab30": {
+      "material": "cast_iron_housing",
+      "role": "normal",
+      "file": "cast_iron_housing_normal.jpg",
+      "bytes": 74982
+    },
+    "aa6d7f4e6d9855f50525190afd1958fdf5a299843aa6095ffb41d426c16bf363": {
+      "material": "anodized_aluminum_dark",
+      "role": "albedo",
+      "file": "anodized_aluminum_dark_albedo.jpg",
+      "bytes": 13534
+    },
+    "bec283d4be852d3b423db3673c3de328a246c91871242841fdfff28afbdd5e4d": {
+      "material": "anodized_aluminum_dark",
+      "role": "metallic_roughness",
+      "file": "anodized_aluminum_dark_mr.jpg",
+      "bytes": 19210
+    },
+    "68b761ce30bd8ac5126b142d0f38a48f8a5415895adb2b2139c906ae1bd7585e": {
+      "material": "anodized_aluminum_dark",
+      "role": "normal",
+      "file": "anodized_aluminum_dark_normal.jpg",
+      "bytes": 50903
+    },
+    "50a4fd7121ec2658aeca45c63914a3e452520232f07f0b17803f4baa6c864da4": {
+      "material": "anodized_aluminum_cobalt",
+      "role": "albedo",
+      "file": "anodized_aluminum_cobalt_albedo.jpg",
+      "bytes": 16050
+    },
+    "37edc4b0b8fe2f6662714fabd3bc2a6241ceac465c31364f3122c953f6907743": {
+      "material": "anodized_aluminum_cobalt",
+      "role": "metallic_roughness",
+      "file": "anodized_aluminum_cobalt_mr.jpg",
+      "bytes": 19757
+    },
+    "31dba12d0bcefd23babf38b1a7630aa5b9e1090000040c02e425449b9d45c3b9": {
+      "material": "anodized_aluminum_cobalt",
+      "role": "normal",
+      "file": "anodized_aluminum_cobalt_normal.jpg",
+      "bytes": 41736
+    },
+    "a8623f8afbb54e340bf76ad023db0862c09d84e84ba6dbb7e9b4dcc8b83dd7ee": {
+      "material": "oxide_black_steel",
+      "role": "albedo",
+      "file": "oxide_black_steel_albedo.jpg",
+      "bytes": 9424
+    },
+    "140c8bb4b75b95da677ae089fae1f48ebd19ae8d506b61a356773aed355e7ad4": {
+      "material": "oxide_black_steel",
+      "role": "metallic_roughness",
+      "file": "oxide_black_steel_mr.jpg",
+      "bytes": 27721
+    },
+    "8685512c862dc452c9a76ed51c6ab7e4e8537f58f5b348b7294f98ee50437135": {
+      "material": "oxide_black_steel",
+      "role": "normal",
+      "file": "oxide_black_steel_normal.jpg",
+      "bytes": 47432
+    },
+    "5905d560e98d900fab7b2c5a729f59d2af8f8b6f9923f84583d53b5ea2e95b86": {
+      "material": "matte_nitrile_rubber",
+      "role": "albedo",
+      "file": "matte_nitrile_rubber_albedo.jpg",
+      "bytes": 14913
+    },
+    "00a056a23b01bac137c01efe482637fc7cc94870c430ec920ffbe317afc25202": {
+      "material": "matte_nitrile_rubber",
+      "role": "metallic_roughness",
+      "file": "matte_nitrile_rubber_mr.jpg",
+      "bytes": 22820
+    },
+    "9699cf6cd95e387375768476e5a6026d37a37cb013c18578be6599f5c9122e98": {
+      "material": "matte_nitrile_rubber",
+      "role": "normal",
+      "file": "matte_nitrile_rubber_normal.jpg",
+      "bytes": 93342
+    },
+    "62adadb419b14f5b46503527bc8c45bf73522a45525283a67a61a31e4e95ded5": {
+      "material": "ceramic_bearing_white",
+      "role": "albedo",
+      "file": "ceramic_bearing_white_albedo.jpg",
+      "bytes": 16884
+    },
+    "8ca77dc8b9e528eea9a5b6ccb5ef16449ed94121116ab28e32d5e730e7ca9bad": {
+      "material": "ceramic_bearing_white",
+      "role": "metallic_roughness",
+      "file": "ceramic_bearing_white_mr.jpg",
+      "bytes": 10629
+    },
+    "c5f55b716becb2c82d3e6c50a12eac1bf2441bef04b8f255c9e35105aa63f2af": {
+      "material": "ceramic_bearing_white",
+      "role": "normal",
+      "file": "ceramic_bearing_white_normal.jpg",
+      "bytes": 31618
+    }
+  }
+}

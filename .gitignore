@@ -14,3 +14,6 @@ machines/index.json
 # Local proof artifacts and QA
 witnesses/
 .local-qa/
+/_site/
+/dist/
+/catalog.json

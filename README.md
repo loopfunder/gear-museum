@@ -74,3 +74,18 @@ From the project root, with the generated `machines/index.json` and thumbnails p
 - `node tools/make-replay.mjs` records the actual viewer to [the replay](shots/replay.webm) and [the poster](shots/replay.jpg). The optional first argument selects a Python executable. Recording uses Python Playwright, an available headless Chromium, curl and ffmpeg. It reads the public activity and timeline once, renders the slider positions, and holds the first and final frames. The existing Pages assembly includes both files from `shots/`.
 
 The static viewer has no package dependencies. Browser QA and capture are optional developer tools.
+
+## Use these parts
+
+Every built piece is CC0-1.0, free to use for anything with no conditions. To build with them:
+
+- Instructions for an agent or developer: https://loopfunder.github.io/gear-museum/use.txt
+- The catalogue of built pieces (titles, makers, sizes, and `.gltf`, `.glb`, and `.usdz` URLs with SHA-256 hashes): https://loopfunder.github.io/gear-museum/catalog.json
+
+Rebuild the catalogue and the release zip locally:
+
+```sh
+node tools/remix/build-formats.mjs --out dist/formats --usdz --verify
+node tools/remix/build-catalog.mjs --site dist/formats --out dist/formats/catalog.json --served gltf,glb,usdz
+node tools/remix/build-release.mjs --usdz --verify
+```

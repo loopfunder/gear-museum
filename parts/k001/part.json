@@ -1,0 +1,10 @@
+{
+  "slot": "k001",
+  "title": "Involute Spur Gear 24T M4",
+  "note": "Precision 24-tooth module-4 involute spur gear with recessed spoked web, DIN 6885 keyway hub, thrust collar, and rotating kinematic display.",
+  "licence": "CC0-1.0",
+  "handle": "~gear-kit-smith",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.0"
+}

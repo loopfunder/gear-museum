@@ -1,95 +1,140 @@
-# Managed by the shared desk kit. Require this reviewed workflow in the merge policy.
 name: desk-check
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - edited
 
 permissions:
   contents: read
 
-concurrency:
-  group: desk-check-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   desk-check:
-    name: desk-check
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Require the default branch
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          if [[ "$BASE_REF" != "$DEFAULT_BRANCH" ]]; then
-            echo 'REJECTED: the pull request must target the default branch'
-            exit 1
-          fi
-
-      - name: Check out trusted code from the event base
-        uses: actions/checkout@v4
+      - name: Checkout base (trusted tools and specs)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: Checkout PR head (sparse parts/ only, untrusted)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          node-version: 22
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          sparse-checkout: |
+            parts
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
 
-      - name: Fetch the merge snapshot as data
+      - name: Derive single submitted slot directory
+        id: slot
+        shell: bash
+        run: |
+          set -euo pipefail
+          SLOT="$(python3 - <<'PY'
+          import hashlib, os, re, sys
+          from pathlib import Path
+
+          base_parts = Path("base/parts")
+          pr_parts = Path("pr/parts")
+          slot_re = re.compile(r"^k[0-9]{3}$")
+
+          if not pr_parts.exists() or pr_parts.is_symlink() or not pr_parts.is_dir():
+              sys.exit("pr/parts is missing or not a regular directory")
+
+          def snapshot(root: Path) -> dict:
+              out = {}
+              if not root.exists():
+                  return out
+              for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+                  dp = Path(dirpath)
+                  rel_dir = dp.relative_to(root)
+                  for name in sorted(dirnames):
+                      p = dp / name
+                      rel = (rel_dir / name).as_posix()
+                      if os.path.islink(p):
+                          out[rel] = ("symlink", os.readlink(p))
+                      else:
+                          out[rel] = ("dir", None)
+                  for name in sorted(filenames):
+                      p = dp / name
+                      rel = (rel_dir / name).as_posix()
+                      if os.path.islink(p):
+                          out[rel] = ("symlink", os.readlink(p))
+                      else:
+                          out[rel] = ("file", hashlib.sha256(p.read_bytes()).hexdigest())
+              return out
+
+          base_snap = snapshot(base_parts)
+          pr_snap = snapshot(pr_parts)
+          changed = sorted(k for k in set(base_snap) | set(pr_snap) if base_snap.get(k) != pr_snap.get(k))
+
+          if not changed:
+              sys.exit("No changes detected under parts/")
+
+          slots = set()
+          for rel in changed:
+              parts = rel.split("/")
+              if len(parts) < 2 or not slot_re.match(parts[0]):
+                  sys.exit(f"Disallowed change under parts/: {rel}")
+              slots.add(parts[0])
+
+          if len(slots) != 1:
+              sys.exit(f"Expected exactly 1 changed slot directory, found: {sorted(slots)}")
+
+          slot = next(iter(slots))
+          if not slot_re.match(slot):
+              sys.exit(f"Invalid slot id: {slot}")
+
+          slot_dir = pr_parts / slot
+          if not slot_dir.exists() or slot_dir.is_symlink() or not slot_dir.is_dir():
+              sys.exit(f"Submission directory pr/parts/{slot} is missing or not a real directory")
+
+          print(slot)
+          PY
+          )"
+          if [[ ! "${SLOT}" =~ ^k[0-9]{3}$ ]]; then
+            echo "Derived slot '${SLOT}' failed strict ^k[0-9]{3}$ check" >&2
+            exit 1
+          fi
+          echo "slot=${SLOT}" >> "${GITHUB_OUTPUT}"
+
+      - name: Build Tier 1 sandbox image from trusted base Dockerfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f base/tools/desk-check/Dockerfile -t gear-museum-desk-check:base base/tools/desk-check
+
+      - name: Run Tier 1 deterministic sandbox gate (no build.py execution, no Blender)
+        shell: bash
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-          FETCH_TOKEN: ${{ github.token }}
+          SLOT: ${{ steps.slot.outputs.slot }}
         run: |
           set -euo pipefail
-          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
-          auth="$(printf 'x-access-token:%s' "$FETCH_TOKEN" | base64 -w 0)"
-          echo "::add-mask::$auth"
-          stop="$(openssl rand -hex 16)"
-          echo "::stop-commands::$stop"
-          git init --quiet --bare "$RUNNER_TEMP/pr.git"
-          timeout --signal=KILL 20s git -C "$RUNNER_TEMP/pr.git" \
-            -c "http.extraheader=AUTHORIZATION: basic $auth" fetch -q --no-tags --depth=2 \
-            --filter=blob:limit=4097 "$REPO_URL" "+refs/pull/$PR_NUMBER/merge:refs/heads/main"
-          git -C "$RUNNER_TEMP/pr.git" symbolic-ref HEAD refs/heads/main
-          mkdir -m 700 "$RUNNER_TEMP/scratch"
-          echo "::$stop::"
-
-      - name: Bind the snapshot to this event and gate the change
-        env:
-          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
-          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
-          EVENT_MERGE: ${{ github.sha }}
-          GIT_NO_LAZY_FETCH: '1'
-          GIT_ALLOW_PROTOCOL: ''
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_AUTHOR_ID: ${{ github.event.pull_request.user.id }}
-          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          PR_BASE_REPO: ${{ github.repository }}
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        run: |
-          set -euo pipefail
-          stop="$(openssl rand -hex 16)"
-          echo "::stop-commands::$stop"
-          node base/tools/desk-check/gate.mjs --repo "$RUNNER_TEMP/pr.git" \
-            --project base/desk/project.json --kit base/desk/kit.json --out "$RUNNER_TEMP/scratch" \
-            --base "$EVENT_BASE" --head "$EVENT_HEAD" --merge "$EVENT_MERGE"
-          echo "::$stop::"
-
-      - name: Check the gated submission with the trusted project verifier
-        run: |
-          set -euo pipefail
-          stop="$(openssl rand -hex 16)"
-          echo "::stop-commands::$stop"
-          unset GITHUB_STEP_SUMMARY
-          node base/tools/desk-check/receipt.mjs --project base/desk/project.json --out "$RUNNER_TEMP/scratch"
-          node base/tools/desk-check/gear.mjs --gate "$RUNNER_TEMP/scratch/gate.json" --existing base/machines --specs base/desk/items --out "$RUNNER_TEMP/scratch"
-          echo "::$stop::"
-
-      - name: Verdict
-        if: always()
-        run: node base/tools/desk-check/final.mjs --out "$RUNNER_TEMP/scratch" --stage gear --verify-gate
+          if [[ ! "${SLOT}" =~ ^k[0-9]{3}$ ]]; then
+            echo "Invalid slot '${SLOT}'" >&2
+            exit 1
+          fi
+          timeout 20 docker run --rm \
+            --network=none \
+            --read-only \
+            --cap-drop=ALL \
+            --security-opt=no-new-privileges \
+            --user 65532:65532 \
+            --memory=512m \
+            --cpus=2 \
+            --pids-limit=64 \
+            --tmpfs /tmp:size=64m \
+            -v "${GITHUB_WORKSPACE}/base:/work/base:ro" \
+            -v "${GITHUB_WORKSPACE}/pr/parts/${SLOT}:/work/submission/${SLOT}:ro" \
+            -e "DESK_SUBMISSION_DIR=/work/submission/${SLOT}" \
+            gear-museum-desk-check:base \
+            node /work/base/tools/desk-check/sandbox-entry.mjs "/work/submission/${SLOT}"

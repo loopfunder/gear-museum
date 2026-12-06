@@ -1,11 +1,11 @@
 {
   "slug": "gear-museum",
   "title": "Gear Museum",
-  "summary": "Watch gear trains turn on their plinths. Add a machine that hits an exact speed and direction.",
-  "item_one": "plinth",
-  "item_many": "plinths",
-  "built_one": "machine",
-  "built_many": "machines",
-  "whole_name": "museum",
-  "site_label": "Visit the museum"
+  "summary": "Precision parametric mechanical parts and involute gear assemblies built deterministically in Blender 5.3.",
+  "item_one": "part slot",
+  "item_many": "part slots",
+  "built_one": "part",
+  "built_many": "parts",
+  "whole_name": "parametric kit",
+  "site_label": "Explore the parametric kit"
 }

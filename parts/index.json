@@ -1,0 +1,900 @@
+{
+  "version": 2,
+  "project": "gear-museum",
+  "generated_by": "tools/registry/build-parts-index.mjs",
+  "counts": {
+    "total": 30,
+    "built": 14,
+    "open": 16
+  },
+  "credits": [
+    {
+      "id": "k001",
+      "title": "Involute Spur Gear 24T M4",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k002",
+      "title": "High-Ratio Pinion Gear 12T M4",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k003",
+      "title": "Meshing Spur Gear Train Stage (16T : 32T)",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k004",
+      "title": "Helical Gear 20T 18 deg RH",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k005",
+      "title": "Herringbone Double-Helical Gear 24T",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k006",
+      "title": "Straight Bevel Gear Pair (16T : 24T, 90 deg)",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k007",
+      "title": "Planetary Epicyclic Gear Stage (12T / 3x12T / 36T)",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k008",
+      "title": "Deep-Groove Ball Bearing 6208 Assembly",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k009",
+      "title": "Pillow-Block Flanged Bearing Housing (UCP205)",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k010",
+      "title": "Stepped Splined Drive Shaft",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k011",
+      "title": "NEMA-23 Stepper Motor Mount Bracket",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k012",
+      "title": "Oldham Misalignment Shaft Coupling",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k013",
+      "title": "Jaw Spider Elastomer Shaft Coupling",
+      "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k014",
+      "title": "Worm & Worm Wheel Reduction Stage (2-Start : 24T)",
+      "maker": "~gear-kit-smith"
+    }
+  ],
+  "items": [
+    {
+      "id": "k001",
+      "item_id": "k001",
+      "title": "Involute Spur Gear 24T M4",
+      "category": "starter",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k001.jpg",
+      "geometry": {
+        "vertices": 11092,
+        "triangles": 6600,
+        "materials": 4,
+        "animations": 1
+      },
+      "part": {
+        "slot": "k001",
+        "title": "Involute Spur Gear 24T M4",
+        "note": "Precision 24-tooth module-4 involute spur gear with recessed spoked web, DIN 6885 keyway hub, thrust collar, and rotating kinematic display.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k002",
+      "item_id": "k002",
+      "title": "High-Ratio Pinion Gear 12T M4",
+      "category": "starter",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k002.jpg",
+      "geometry": {
+        "vertices": 8742,
+        "triangles": 5016,
+        "materials": 3,
+        "animations": 1
+      },
+      "part": {
+        "slot": "k002",
+        "title": "High-Ratio Pinion Gear 12T M4",
+        "note": "Profile-shifted 12-tooth module-4 involute pinion with undercut correction, integral splined collar, keyway bore, and rotating kinematic display.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k003",
+      "item_id": "k003",
+      "title": "Meshing Spur Gear Train Stage (16T : 32T)",
+      "category": "standard",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k003.jpg",
+      "geometry": {
+        "vertices": 15048,
+        "triangles": 9212,
+        "materials": 5,
+        "animations": 2
+      },
+      "part": {
+        "slot": "k003",
+        "title": "Meshing Spur Gear Train Stage (16T : 32T)",
+        "note": "Grounded cast-iron dual-pillar baseplate pairing a 16-tooth steel pinion with a spoked 32-tooth brass bull gear at exact -2:1 ratio.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k004",
+      "item_id": "k004",
+      "title": "Helical Gear 20T 18 deg RH",
+      "category": "standard",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k004.jpg",
+      "geometry": {
+        "vertices": 28184,
+        "triangles": 14952,
+        "materials": 3,
+        "animations": 1
+      },
+      "part": {
+        "slot": "k004",
+        "title": "Helical Gear 20T 18 deg RH",
+        "note": "Right-hand 18-degree helical involute gear with multi-slice lofted teeth, recessed web, keyway hub, and bronze thrust collar.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k005",
+      "item_id": "k005",
+      "title": "Herringbone Double-Helical Gear 24T",
+      "category": "standard",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k005.jpg",
+      "geometry": {
+        "vertices": 35376,
+        "triangles": 19184,
+        "materials": 4,
+        "animations": 1
+      },
+      "part": {
+        "slot": "k005",
+        "title": "Herringbone Double-Helical Gear 24T",
+        "note": "Zero-axial-thrust double-helical 24T involute gear with opposing 20-degree chevron teeth, central relief groove, and bolted flanged hub.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k006",
+      "item_id": "k006",
+      "title": "Straight Bevel Gear Pair (16T : 24T, 90 deg)",
+      "category": "showcase",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k006.jpg",
+      "geometry": {
+        "vertices": 9068,
+        "triangles": 4808,
+        "materials": 4,
+        "animations": 2
+      },
+      "part": {
+        "slot": "k006",
+        "title": "Straight Bevel Gear Pair (16T : 24T, 90 deg)",
+        "note": "Orthogonal cast-iron L-frame gearbox holding a 16-tooth hardened chrome bevel pinion meshing at 90 degrees with a 24-tooth phosphor bronze bevel gear.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k007",
+      "item_id": "k007",
+      "title": "Planetary Epicyclic Gear Stage (12T / 3x12T / 36T)",
+      "category": "showcase",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k007.jpg",
+      "geometry": {
+        "vertices": 11544,
+        "triangles": 7284,
+        "materials": 5,
+        "animations": 5
+      },
+      "part": {
+        "slot": "k007",
+        "title": "Planetary Epicyclic Gear Stage (12T / 3x12T / 36T)",
+        "note": "Grounded internal 36T ring gear housing enclosing a 12T sun gear and three phase-locked 12T planet gears on a 3-arm carrier spider.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k008",
+      "item_id": "k008",
+      "title": "Deep-Groove Ball Bearing 6208 Assembly",
+      "category": "standard",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k008.jpg",
+      "geometry": {
+        "vertices": 14896,
+        "triangles": 7940,
+        "materials": 4,
+        "animations": 2
+      },
+      "part": {
+        "slot": "k008",
+        "title": "Deep-Groove Ball Bearing 6208 Assembly",
+        "note": "Precision 6208 radial ball bearing seated in a flanged inspection collar with grooved inner and outer races, 9 ceramic balls, and brass ribbon cage.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k009",
+      "item_id": "k009",
+      "title": "Pillow-Block Flanged Bearing Housing (UCP205)",
+      "category": "standard",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k009.jpg",
+      "geometry": {
+        "vertices": 2460,
+        "triangles": 1588,
+        "materials": 5,
+        "animations": 1
+      },
+      "part": {
+        "slot": "k009",
+        "title": "Pillow-Block Flanged Bearing Housing (UCP205)",
+        "note": "Sand-cast UCP205 pillow-block arch housing with slotted mounting feet, gusset ribs, brass grease fitting, bearing insert, and rotating shaft stub.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k010",
+      "item_id": "k010",
+      "title": "Stepped Splined Drive Shaft",
+      "category": "starter",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k010.jpg",
+      "geometry": {
+        "vertices": 3144,
+        "triangles": 1876,
+        "materials": 4,
+        "animations": 1
+      },
+      "part": {
+        "slot": "k010",
+        "title": "Stepped Splined Drive Shaft",
+        "note": "Multi-diameter CNC turned chrome drive shaft seated on paired V-block inspection cradles with circlip grooves, DIN keyway, and involute spline section.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k011",
+      "item_id": "k011",
+      "title": "NEMA-23 Stepper Motor Mount Bracket",
+      "category": "starter",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k011.jpg",
+      "geometry": {
+        "vertices": 2400,
+        "triangles": 1532,
+        "materials": 3,
+        "animations": 0
+      },
+      "part": {
+        "slot": "k011",
+        "title": "NEMA-23 Stepper Motor Mount Bracket",
+        "note": "CNC-milled dark anodized L-bracket with slotted base mounting ears, triangular side gussets, 38.1mm pilot bore boss, and four captive M5 socket cap screws.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k012",
+      "item_id": "k012",
+      "title": "Oldham Misalignment Shaft Coupling",
+      "category": "starter",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k012.jpg",
+      "geometry": {
+        "vertices": 1968,
+        "triangles": 1240,
+        "materials": 5,
+        "animations": 1
+      },
+      "part": {
+        "slot": "k012",
+        "title": "Oldham Misalignment Shaft Coupling",
+        "note": "Three-piece shaft coupling on a grounded inspection cradle pairing two cobalt anodized tongue-and-groove hubs with a cross-slotted nitrile slider disc.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k013",
+      "item_id": "k013",
+      "title": "Jaw Spider Elastomer Shaft Coupling",
+      "category": "starter",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k013.jpg",
+      "geometry": {
+        "vertices": 3096,
+        "triangles": 1968,
+        "materials": 5,
+        "animations": 1
+      },
+      "part": {
+        "slot": "k013",
+        "title": "Jaw Spider Elastomer Shaft Coupling",
+        "note": "Two three-claw machined steel hubs interlocked around a six-lobe nitrile elastomer spider insert on a grounded inspection cradle.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k014",
+      "item_id": "k014",
+      "title": "Worm & Worm Wheel Reduction Stage (2-Start : 24T)",
+      "category": "showcase",
+      "built": true,
+      "builder": "~gear-kit-smith",
+      "preview": "thumbs/k014.jpg",
+      "geometry": {
+        "vertices": 25684,
+        "triangles": 14200,
+        "materials": 4,
+        "animations": 2
+      },
+      "part": {
+        "slot": "k014",
+        "title": "Worm & Worm Wheel Reduction Stage (2-Start : 24T)",
+        "note": "Cast-iron open gearbox saddle supporting a two-start hardened steel helical worm meshing with a 24-tooth concave-throated phosphor bronze worm wheel at 12:1 ratio.",
+        "licence": "CC0-1.0",
+        "handle": "~gear-kit-smith",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
+    },
+    {
+      "id": "k015",
+      "item_id": "k015",
+      "title": "Internal Ring Gear 40T M4",
+      "category": "starter",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k016",
+      "item_id": "k016",
+      "title": "Timing Pulley GT2 30T Flanged",
+      "category": "starter",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k017",
+      "item_id": "k017",
+      "title": "Split Shaft Collar Clamp 25mm",
+      "category": "starter",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k018",
+      "item_id": "k018",
+      "title": "Thrust Washer & Shim Stack Assembly",
+      "category": "starter",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k019",
+      "item_id": "k019",
+      "title": "Keyed Rigid Flange Coupling",
+      "category": "starter",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k020",
+      "item_id": "k020",
+      "title": "Linear Gear Rack Segment M4 200mm",
+      "category": "starter",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k021",
+      "item_id": "k021",
+      "title": "Rack-and-Pinion Linear Actuator Stage",
+      "category": "standard",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k022",
+      "item_id": "k022",
+      "title": "Geneva 6-Slot Intermittent Drive Wheel",
+      "category": "standard",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k023",
+      "item_id": "k023",
+      "title": "Tapered Roller Bearing Assembly",
+      "category": "standard",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k024",
+      "item_id": "k024",
+      "title": "Universal Cardan Cross Joint",
+      "category": "standard",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k025",
+      "item_id": "k025",
+      "title": "Adjustable Spur Idler Tensioner Bracket",
+      "category": "standard",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k026",
+      "item_id": "k026",
+      "title": "Trapezoidal Leadscrew & Flanged Nut Block",
+      "category": "standard",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k027",
+      "item_id": "k027",
+      "title": "Cycloidal Reducer Disk & Pin Ring Stage",
+      "category": "showcase",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k028",
+      "item_id": "k028",
+      "title": "Harmonic Flexspline Strain-Wave Assembly",
+      "category": "showcase",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k029",
+      "item_id": "k029",
+      "title": "Differential Bevel Spider Assembly",
+      "category": "showcase",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    },
+    {
+      "id": "k030",
+      "item_id": "k030",
+      "title": "Compound 3-Stage Reduction Gearbox",
+      "category": "showcase",
+      "built": false,
+      "builder": null,
+      "preview": null,
+      "geometry": null,
+      "part": null
+    }
+  ],
+  "open_slots": [
+    {
+      "id": "k015",
+      "title": "Internal Ring Gear 40T M4",
+      "tier": "starter",
+      "points": 1,
+      "summary": "Flanged internal involute ring gear with 40 module-4 teeth, external bolt circle, and grounded mounting collar.",
+      "effort": {
+        "minutes": 15,
+        "model": "light"
+      },
+      "measures": [
+        "400 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k016",
+      "title": "Timing Pulley GT2 30T Flanged",
+      "tier": "starter",
+      "points": 1,
+      "summary": "Precision 30-tooth GT2 synchronous belt pulley with dual retaining flanges, keyed hub, and set screws.",
+      "effort": {
+        "minutes": 15,
+        "model": "light"
+      },
+      "measures": [
+        "400 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k017",
+      "title": "Split Shaft Collar Clamp 25mm",
+      "tier": "starter",
+      "points": 1,
+      "summary": "Two-piece bolted shaft clamping collar with chamfered edges, relief slot, and opposing M6 socket cap screws.",
+      "effort": {
+        "minutes": 15,
+        "model": "light"
+      },
+      "measures": [
+        "400 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k018",
+      "title": "Thrust Washer & Shim Stack Assembly",
+      "tier": "starter",
+      "points": 1,
+      "summary": "Needle-roller axial thrust bearing raceway paired with ground steel washers and calibrated brass shim stack on a base pin.",
+      "effort": {
+        "minutes": 15,
+        "model": "light"
+      },
+      "measures": [
+        "400 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k019",
+      "title": "Keyed Rigid Flange Coupling",
+      "tier": "starter",
+      "points": 1,
+      "summary": "Paired cast-iron flanged shaft coupling halves joined by four recessed hex bolts with aligned DIN keyways.",
+      "effort": {
+        "minutes": 15,
+        "model": "light"
+      },
+      "measures": [
+        "400 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k020",
+      "title": "Linear Gear Rack Segment M4 200mm",
+      "tier": "starter",
+      "points": 1,
+      "summary": "Straight 20-degree pressure-angle involute rack bar with counterbored mounting holes on a ground datum rail.",
+      "effort": {
+        "minutes": 15,
+        "model": "light"
+      },
+      "measures": [
+        "400 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k021",
+      "title": "Rack-and-Pinion Linear Actuator Stage",
+      "tier": "standard",
+      "points": 3,
+      "summary": "Grounded slide base supporting a meshing 16T spur pinion driving a linear involute rack carriage on twin guide rails.",
+      "effort": {
+        "minutes": 30,
+        "model": "standard"
+      },
+      "measures": [
+        "800 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k022",
+      "title": "Geneva 6-Slot Intermittent Drive Wheel",
+      "tier": "standard",
+      "points": 3,
+      "summary": "Cast-iron baseplate carrying a rotating pin drive crank engaging a six-slot Maltese cross Geneva wheel with crescent locking arc.",
+      "effort": {
+        "minutes": 30,
+        "model": "standard"
+      },
+      "measures": [
+        "800 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k023",
+      "title": "Tapered Roller Bearing Assembly",
+      "tier": "standard",
+      "points": 3,
+      "summary": "Conical cup-and-cone tapered roller bearing seated in a flanged test sleeve with 12 crowned steel rollers and stamped cage.",
+      "effort": {
+        "minutes": 30,
+        "model": "standard"
+      },
+      "measures": [
+        "800 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k024",
+      "title": "Universal Cardan Cross Joint",
+      "tier": "standard",
+      "points": 3,
+      "summary": "Articulated double-yoke Cardan universal joint with central cross spider trunnions mounted on dual cradle pedestals.",
+      "effort": {
+        "minutes": 30,
+        "model": "standard"
+      },
+      "measures": [
+        "800 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k025",
+      "title": "Adjustable Spur Idler Tensioner Bracket",
+      "tier": "standard",
+      "points": 3,
+      "summary": "Slotted anodized pivot arm carrying a bronze-bushed 18T idler gear with locking T-bolt on a grounded base block.",
+      "effort": {
+        "minutes": 30,
+        "model": "standard"
+      },
+      "measures": [
+        "800 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k026",
+      "title": "Trapezoidal Leadscrew & Flanged Nut Block",
+      "tier": "standard",
+      "points": 3,
+      "summary": "TR16x4 trapezoidal power screw supported by twin end pillow bearings driving a flanged bronze anti-backlash nut carriage.",
+      "effort": {
+        "minutes": 30,
+        "model": "standard"
+      },
+      "measures": [
+        "800 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k027",
+      "title": "Cycloidal Reducer Disk & Pin Ring Stage",
+      "tier": "showcase",
+      "points": 6,
+      "summary": "Epitrochoidal lobed cycloidal disk driven by an eccentric cam inside an 11-pin outer ring housing with output roller pins.",
+      "effort": {
+        "minutes": 45,
+        "model": "heavy"
+      },
+      "measures": [
+        "1,200 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k028",
+      "title": "Harmonic Flexspline Strain-Wave Assembly",
+      "tier": "showcase",
+      "points": 6,
+      "summary": "Elliptical wave generator bearing inside a thin-walled 40T flexspline engaging a rigid 42T circular spline housing.",
+      "effort": {
+        "minutes": 45,
+        "model": "heavy"
+      },
+      "measures": [
+        "1,200 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k029",
+      "title": "Differential Bevel Spider Assembly",
+      "tier": "showcase",
+      "points": 6,
+      "summary": "Open cast carrier cage housing twin sun bevel gears linked by two orthogonal planetary spider bevel pinions on a cross pin.",
+      "effort": {
+        "minutes": 45,
+        "model": "heavy"
+      },
+      "measures": [
+        "1,200 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    },
+    {
+      "id": "k030",
+      "title": "Compound 3-Stage Reduction Gearbox",
+      "tier": "showcase",
+      "points": 6,
+      "summary": "Open-frame three-stage compound spur gear train achieving 18:1 reduction across four grounded bearing pedestals.",
+      "effort": {
+        "minutes": 45,
+        "model": "heavy"
+      },
+      "measures": [
+        "1,200 to 80,000 tris",
+        "footprint <= 1.0m x 1.0m, height <= 1.0m",
+        "grounded at z=0 with zero floating islands",
+        "shared kit/materials PBR textures only",
+        "3-file bundle: build.py + part.gltf + part.json"
+      ]
+    }
+  ]
+}

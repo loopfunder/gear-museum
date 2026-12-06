@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 116" role="img">
-<title>Nine-beat return · starter plinth study · -9/4</title>
-<defs><pattern id="pegs" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".6" fill="#547161"/></pattern></defs>
-<rect width="188" height="116" fill="#21392f"/><rect width="188" height="96" fill="url(#pegs)"/>
-<polyline points="88,28 88,68 112,68" fill="none" stroke="#e3c490" stroke-width="1.2"/><g transform="translate(88 28)"><circle r="18" fill="#21392f" fill-opacity=".76" stroke="#e3c490" stroke-width="1.4" stroke-dasharray="3 2"/><circle r="2" fill="#e3c490"/></g><g transform="translate(88 68)"><circle r="18" fill="#21392f" fill-opacity=".76" stroke="#e3c490" stroke-width="1.4" stroke-dasharray="3 2"/><circle r="2" fill="#e3c490"/></g><g transform="translate(112 68)"><circle r="9" fill="#21392f" fill-opacity=".76" stroke="#e3c490" stroke-width="1.4" stroke-dasharray="3 2"/><circle r="2" fill="#e3c490"/></g>
-<path d="M8 96H180" stroke="#74907c"/><g fill="#f5e9c9" font-family="monospace" font-size="10"><text x="8" y="110">STARTER</text><text x="180" y="110" text-anchor="end">A012 · -9/4</text></g>
-</svg>
