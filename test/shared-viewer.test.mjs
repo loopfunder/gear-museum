@@ -67,8 +67,10 @@ test('placeGear preserves the curated workbench arrangement at true scale (metre
 
 test('fallbackCatalogFromIndex builds valid piece entries with Loopfunder piece URLs and local thumbnails', () => {
   const cat = fallbackCatalogFromIndex(indexData);
+  const builtCount = indexData.items.filter((i) => i.built).length;
   assert.equal(cat.project.slug, 'gear-museum');
-  assert.equal(cat.pieces.length, 14);
+  assert.ok(builtCount >= 14);
+  assert.equal(cat.pieces.length, builtCount);
   for (const p of cat.pieces) {
     assert.equal(p.piece_url, pieceUrl(p.item_id));
     assert.match(p.piece_url, /^https:\/\/loopfunder\.com\/help-build\/gear-museum\/piece\/k\d{3}$/);
