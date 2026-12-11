@@ -1,0 +1,10 @@
+{
+  "slot": "k026",
+  "title": "Trapezoidal Leadscrew & Flanged Nut Block",
+  "note": "A single-start Tr16×4 screw moves the carriage four millimetres per turn. A visible spring separates the two internally threaded bronze nuts. Their flanges sit in paired saddles and guide the spring on two keeper pins. Watch the index on the right handwheel reverse at the ends of the 32 mm stroke.",
+  "licence": "CC0-1.0",
+  "handle": "~loopfunder-team",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.0"
+}
