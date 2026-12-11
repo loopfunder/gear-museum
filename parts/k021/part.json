@@ -1,0 +1,10 @@
+{
+  "slot": "k021",
+  "title": "Rack-and-Pinion Linear Actuator Stage",
+  "note": "The knurled crank drives a 16-tooth brass pinion on a 28 mm pitch radius. Its matching module 3.5 steel rack carries the blue table through 36 mm on two polished guides. Read the displacement at the brass index over the one-millimetre graduations.",
+  "licence": "CC0-1.0",
+  "handle": "~loopfunder-team",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.0"
+}
