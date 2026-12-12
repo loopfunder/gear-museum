@@ -137,7 +137,9 @@ export function createBenchViewer({ container, onPick, onAnimationState, mountVi
         look: 'studio',
         ground: { kind: 'studio' },
         camera: { azimuth: 8, elevation: 30, fov: 38 },
-        placeholder: 'footprint',
+        // The shared studio viewer defaults to 18, fewer than this bench holds.
+        maxLoaded: resolved.pieces.length,
+        placeholder: 'none',
         animate: true,
         animControl: false,
         onAnimationState: (state) => {

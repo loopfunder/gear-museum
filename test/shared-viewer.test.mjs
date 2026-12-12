@@ -131,7 +131,8 @@ test('createBenchViewer mounts with animate:true, supports play/pause/toggleMoti
   assert.equal(mounts[0].look, 'studio');
   assert.equal(mounts[0].animate, true);
   assert.equal(mounts[0].animControl, false);
-  assert.equal(mounts[0].placeholder, 'footprint');
+  assert.equal(mounts[0].maxLoaded, liveCatalog.pieces.length);
+  assert.equal(mounts[0].placeholder, 'none');
   assert.deepEqual(mounts[0].ground, { kind: 'studio' });
   assert.deepEqual(focused, ['k007']);
 
