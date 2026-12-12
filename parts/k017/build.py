@@ -1,151 +1,188 @@
-"""Kestrel Workshop builder for k017: Split Shaft Collar Clamp 25mm (CC0-1.0).
+"""Split Shaft Collar Clamp 25mm. Original exhibit by ~kestrel-workshop.
 
-Two-piece clamping collar for a 25 mm shaft (45 mm OD, 13 mm wide, 0.5 mm
-chamfers) split on the XZ plane with a 0.6 mm relief gap, closed by two
-opposing M6 socket cap screws that sit on milled spot faces. The collar lies
-on its face at z = 0 and is shown clamped around a short chrome shaft stub.
+CC0 maintainer revision. Two opposing M6 cap screws occupy machined bores
+in separate oxide-black steel jaws. All dimensions below are millimetres.
 """
 import bpy
 import bmesh
-import math
-from mathutils import Matrix
+from math import pi, tau, sin, cos, asin, radians
 from kit.lib.materials import load_material, apply_box_uv
 
-R_BORE = 0.0125
-R_OUT = 0.0225
-WIDTH = 0.013
-CHAMF = 0.0006
-GAP = 0.0003
-SPOT_Y = 0.0108
-SCREW_X = 0.0182
-SCREW_Z = WIDTH * 0.5
+
+R_BORE = 12.5
+R_OUT = 22.5
+WIDTH = 13
+CHAMFER = .6
+GAP = .3
+SPOT_Y = 10.8
+SCREW_X = 18.2
+SCREW_Z = WIDTH / 2
+
+BLACK = "oxide_black_steel"
+STEEL = "machined_steel"
+CHROME = "hardened_chrome"
+BRASS = "brushed_brass"
 
 
-def _finish(bm, name, mat, uv_scale=40.0, smooth=False):
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me = bpy.data.meshes.new(name + "_mesh")
-    bm.to_mesh(me)
-    bm.free()
-    apply_box_uv(me, scale=uv_scale)
-    if smooth:
-        for p in me.polygons:
-            p.use_smooth = True
-    ob = bpy.data.objects.new(name, me)
+def polar(r, a):
+    return r*cos(a), r*sin(a)
+
+
+def finish(name, verts, faces, materials, indices=None):
+    data = bpy.data.meshes.new(name)
+    data.from_pydata([tuple(.001*c for c in p) for p in verts], [], faces)
+    for material in materials:
+        data.materials.append(load_material(material))
+    if indices:
+        for p,i in zip(data.polygons,indices):
+            p.material_index = i
+    ob = bpy.data.objects.new(name, data)
     bpy.context.collection.objects.link(ob)
-    ob.data.materials.append(mat)
+    shade(ob)
     return ob
 
 
-def _half_loop(sign, r_out, r_in, flat_side, n=48):
-    """Outer and inner point lists for one collar half (y*sign >= GAP)."""
-    a0 = math.asin(GAP / r_out)
-    outer = []
-    inner = []
-    for i in range(n + 1):
-        t = a0 + (math.pi - 2 * a0) * i / n
-        x = r_out * math.cos(t)
-        y = r_out * math.sin(t)
-        if x * flat_side > 0 and y > SPOT_Y:
-            y = SPOT_Y
-        outer.append((x, y * sign))
-        ti = math.asin(GAP / r_in) + (math.pi - 2 * math.asin(GAP / r_in)) * i / n
-        inner.append((r_in * math.cos(ti), r_in * math.sin(ti) * sign))
-    return outer, inner
-
-
-def _collar_half(name, sign, flat_side, mat):
+def shade(ob):
     bm = bmesh.new()
-    levels = [(0.0, CHAMF), (CHAMF, 0.0), (WIDTH - CHAMF, 0.0), (WIDTH, CHAMF)]
-    rings = []
-    for z, c in levels:
-        o, i = _half_loop(sign, R_OUT - c, R_BORE + c, flat_side)
-        rings.append(([bm.verts.new((x, y, z)) for x, y in o], [bm.verts.new((x, y, z)) for x, y in i]))
-    n = len(rings[0][0])
-    for k in range(len(rings) - 1):
-        (o0, i0), (o1, i1) = rings[k], rings[k + 1]
-        for j in range(n - 1):
-            bm.faces.new((o0[j], o0[j + 1], o1[j + 1], o1[j]))
-            bm.faces.new((i0[j + 1], i0[j], i1[j], i1[j + 1]))
-        for j in (0, n - 1):
-            bm.faces.new((o0[j], i0[j], i1[j], o1[j]))
-    for o, i in (rings[0], rings[-1]):
-        for j in range(n - 1):
-            bm.faces.new((o[j], o[j + 1], i[j + 1], i[j]))
-    return _finish(bm, name, mat, uv_scale=36.0)
+    bm.from_mesh(ob.data)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bm.normal_update()
+    for f in bm.faces:
+        f.smooth = True
+    for e in bm.edges:
+        if not e.is_manifold or not e.is_contiguous:
+            raise ValueError("Open edge in "+ob.name)
+        e.smooth = e.calc_face_angle() < radians(30)
+    bm.to_mesh(ob.data)
+    bm.free()
+    apply_box_uv(ob.data, scale=80)
+    ob.data.update()
 
 
-def _lathe_y(bm, profile, segs, x, y_dir, z):
-    """Revolve (r, t) profile about an axis parallel to Y through (x, *, z); t along y_dir."""
-    rings = []
-    for r, t in profile:
-        if r < 1e-9:
-            rings.append([bm.verts.new((x, t * y_dir, z))])
-            continue
+def subtract(ob, cutter):
+    bpy.context.view_layer.objects.active = ob
+    mod = ob.modifiers.new("Mill", "BOOLEAN")
+    mod.solver = "EXACT"
+    mod.operation = "DIFFERENCE"
+    mod.object = cutter
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def spindle(name, section, axis, n, finishes):
+    """Turn a section about the shaft or one of the transverse screw axes.
+
+    The third value on a station selects the finish reaching that station.
+    Special stations mill a true six-sided socket or a fine straight knurl.
+    """
+    vertices, faces, colors = [],[],[]
+    prev = None
+    for station in section:
+        r,t,color = station[:3]
+        shape = station[3] if len(station)>3 else None
         ring = []
-        for s in range(segs):
-            a = 2 * math.pi * s / segs
-            ring.append(bm.verts.new((x + r * math.cos(a), t * y_dir, z + r * math.sin(a))))
-        rings.append(ring)
-    for k in range(len(rings) - 1):
-        a, b = rings[k], rings[k + 1]
-        for s in range(segs):
-            s1 = (s + 1) % segs
-            if len(a) == 1:
-                bm.faces.new((a[0], b[s], b[s1]))
-            elif len(b) == 1:
-                bm.faces.new((a[s], b[0], a[s1]))
+        for i in range(n if r else 1):
+            a = tau*i/n
+            radius = r
+            if shape == "socket":
+                radius /= cos((a+pi/6)%(pi/3)-pi/6)
+            elif shape == "knurl":
+                radius -= .14*(i%2)
+            u,v = polar(radius,a)
+            ring.append(len(vertices))
+            if axis:
+                vertices.append((axis*(SCREW_X+u),axis*t,SCREW_Z+v))
             else:
-                bm.faces.new((a[s], b[s], b[s1], a[s1]))
+                vertices.append((u,v,t))
+        if prev:
+            for j in range(n):
+                f = [prev[0]] if len(prev)==1 else [prev[j-1],prev[j]]
+                f += [ring[0]] if len(ring)==1 else [ring[j],ring[j-1]]
+                faces.append(f)
+                colors.append(color)
+        prev = ring
+    return finish(name,vertices,faces,finishes,colors)
 
 
-def _cap_screw(name, x, y_dir, mat):
-    bm = bmesh.new()
-    head = [(0.0, -0.0050), (0.0026, -0.0050), (0.003, -0.0044),
-            (0.003, SPOT_Y), (0.005, SPOT_Y), (0.005, SPOT_Y + 0.0056), (0.0046, SPOT_Y + 0.006),
-            (0.0026, SPOT_Y + 0.006), (0.0026, SPOT_Y + 0.0032), (0.0, SPOT_Y + 0.0032)]
-    _lathe_y(bm, head, 32, x, y_dir, SCREW_Z)
-    return _finish(bm, name, mat, uv_scale=60.0, smooth=True)
+def shaft():
+    # A relieved end, two parted witness grooves and a centre drill.
+    spindle("k017_chrome_stub", [
+        (0,0,0),(11.78,0,0),(12.49,.71,1),(12.49,24.6,0),
+        (12.31,24.78,1),(12.31,25.15,2),(12.49,25.33,1),
+        (12.49,30.8,0),(12.21,31.08,1),(12.21,31.7,3),(12.49,31.98,1),
+        (12.49,33.8,0),(11.69,34.6,1),(10.25,34.6,0),(10.05,34.4,1),
+        (9.7,34.4,2),(9.50,34.6,1),(3.6,34.6,0),(3.3,34.3,1),
+        (1.55,31.27,0),(1.55,28.8,2),(0,27.91,2)
+    ],0,120,[STEEL,CHROME,BLACK,BRASS])
 
 
-def _socket_hex(name, x, y_dir, mat):
-    bm = bmesh.new()
-    prof = [(0.0, SPOT_Y + 0.0033), (0.00255, SPOT_Y + 0.0033), (0.00255, SPOT_Y + 0.0059), (0.0, SPOT_Y + 0.0059)]
-    _lathe_y(bm, prof, 6, x, y_dir, SCREW_Z)
-    return _finish(bm, name, mat, uv_scale=60.0)
+def blank(direction, label):
+    verts,faces,idx = [],[],[]
+    n = 96
+    # The 0.6 mm centre split stays flat all the way across the annulus.
+    for r,z,mat in [(R_BORE+CHAMFER,0,0),(R_OUT-CHAMFER,0,0),
+                    (R_OUT,CHAMFER,1),(R_OUT,2.08,0),(R_OUT-.18,2.26,1),
+                    (R_OUT-.18,2.64,2),(R_OUT,2.82,1),(R_OUT,WIDTH-CHAMFER,0),
+                    (R_OUT-CHAMFER,WIDTH,1),(R_BORE+CHAMFER,WIDTH,0),
+                    (R_BORE,WIDTH-CHAMFER,1),(R_BORE,CHAMFER,0)]:
+        start = len(verts)
+        a0 = asin(GAP/r)
+        for j in range(n+1):
+            x,y = polar(r,a0+(pi-2*a0)*j/n)
+            verts.append((direction*x,direction*y,z))
+        if start:
+            for j in range(start,start+n):
+                faces.append([j-n-1,j-n,j+1,j])
+                idx.append(mat)
+    for i in range(n):
+        faces.append([start+i,start+i+1,i+1,i])
+        idx.append(1)
+    for j in (0,n):
+        faces.append(list(range(j,len(verts),n+1)))
+        idx.append(0)
+    return finish("k017_jaw_"+label,verts,faces,[BLACK,STEEL,BRASS],idx)
 
 
-def _shaft(name, mat):
-    bm = bmesh.new()
-    prof = [(0.0, 0.0), (R_BORE, 0.0), (R_BORE, 0.034), (R_BORE - 0.0006, 0.0346), (0.0, 0.0346)]
-    rings = []
-    segs = 64
-    for r, z in prof:
-        if r < 1e-9:
-            rings.append([bm.verts.new((0.0, 0.0, z))])
-        else:
-            rings.append([bm.verts.new((r * math.cos(2 * math.pi * s / segs), r * math.sin(2 * math.pi * s / segs), z)) for s in range(segs)])
-    for k in range(len(rings) - 1):
-        a, b = rings[k], rings[k + 1]
-        for s in range(segs):
-            s1 = (s + 1) % segs
-            if len(a) == 1:
-                bm.faces.new((a[0], b[s1], b[s]))
-            elif len(b) == 1:
-                bm.faces.new((a[s], a[s1], b[0]))
-            else:
-                bm.faces.new((a[s], a[s1], b[s1], b[s]))
-    return _finish(bm, name, mat, uv_scale=90.0, smooth=True)
+def number(ob,side):
+    """Mill the nominal bore into each jaw face with a 0.14 mm pocket."""
+    path = [(-1.48,1.72),(-1.22,2.08),(1.18,2.08),(1.48,1.78),(1.48,.34),
+            (1.12,0),(-.86,-.65),(-.86,-1.48),(1.48,-1.48),(1.48,-2.08),
+            (-1.48,-2.08),(-1.48,-.51),(-1.15,-.15),(.86,.55),(.86,1.48),(-1.48,1.48)]
+    for d in (-1,1):
+        # The second mirrored path forms the 5.
+        poly = [(side*(d*2.03-d*x),side*(17.36-y)) for x,y in path]
+        n = len(poly)
+        vs = [(x,y,h) for h in (WIDTH-.14,WIDTH+1) for x,y in poly]
+        fs = [list(range(n)),list(range(n,2*n))]
+        fs += [[k,(k+1)%n,(k+1)%n+n,k+n] for k in range(n)]
+        subtract(ob,finish("engraver",vs,fs,[BLACK]))
+    for p in ob.data.polygons:
+        if abs(p.center.z*1000-WIDTH+.14)<.0001:
+            p.material_index = 2
+
+
+def assembly(side, label):
+    jaw = blank(side,label)
+    # Extend the spot face into solid stock without clipping the shaft seat.
+    front = [(0,-1,0),(3.18,-1,0),(3.18,SPOT_Y-.32,0),(3.5,SPOT_Y,0),
+             (5.34,SPOT_Y,0),(5.34,23,0),(0,23,0)]
+    rear = [(0,-6.9,0),(3.05,-5.4,0),(3.05,-.75,0),(3.5,-.3,0),
+            (3.5,1,0),(0,1,0)]
+    for face,axis in ((front,side),(rear,-side)):
+        subtract(jaw,spindle("mill",face,axis,48,[BLACK]))
+    number(jaw,side)
+    shade(jaw)
+    # Recess across flats 5 mm, 3.3 mm deep. The knurl stays within Ø10.
+    cap = [(0,-5,0),(2.52,-5,0),(3,-4.52,0),(3,SPOT_Y,0),
+           (4.74,SPOT_Y,0),(5,11.06,0),(5,11.47,0),(5,11.61,1,"knurl"),
+           (5,15.79,1,"knurl"),(5,15.93,1),(5,16.34,0),(4.54,16.8,0),
+           (3.12,16.8,1),(2.5,16.58,0,"socket"),(2.5,13.5,2,"socket"),(0,12.08,2)]
+    spindle("k017_M6_"+label,cap,side,96,[CHROME,STEEL,BLACK])
 
 
 def build_part():
-    collar = load_material("oxide_black_steel")
-    screw = load_material("hardened_chrome")
-    shaft = load_material("machined_steel")
-    _collar_half("k017_collar_upper", 1.0, 1.0, collar)
-    _collar_half("k017_collar_lower", -1.0, -1.0, collar)
-    _cap_screw("k017_cap_screw_east", SCREW_X, 1.0, screw)
-    _cap_screw("k017_cap_screw_west", -SCREW_X, -1.0, screw)
-    _socket_hex("k017_hex_socket_east", SCREW_X, 1.0, collar)
-    _socket_hex("k017_hex_socket_west", -SCREW_X, -1.0, collar)
-    _shaft("k017_shaft_stub", shaft)
+    bpy.context.scene.frame_start = 1
+    bpy.context.scene.frame_end = 1
+    shaft()
+    assembly(1,"north")
+    assembly(-1,"south")

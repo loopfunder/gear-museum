@@ -1,226 +1,450 @@
+"""Involute Spur Gear 24T M4. Original exhibit by ~gear-kit-smith.
+
+CC0. Maintainer revision for the Gear Museum. Dimensions in mm.
+One Blender unit equals one metre. The source rebuilds every finish and motion.
+"""
 import bpy
 import bmesh
-import math
-from mathutils import Vector, Matrix
+from math import acos, asin, atan, pi, tau, sin, cos, tan, sqrt, atan2, radians
 from kit.lib.materials import load_material, apply_box_uv
 
-
-def _recalc_and_uv(bm, uv_scale=30.0):
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    mesh = bpy.data.meshes.new("_tmp")
-    bm.to_mesh(mesh)
-    bm.free()
-    apply_box_uv(mesh, scale=uv_scale)
-    return mesh
+STEEL = "machined_steel"
+BRASS = "brushed_brass"
+BRONZE = "phosphor_bronze"
+BLUE = "anodized_aluminum_cobalt"
+BLACK = "oxide_black_steel"
+CHROME = "hardened_chrome"
 
 
-def _make_annular_extrude(outer_pts, inner_pts, z0, z1, bevel=0.0):
-    bm = bmesh.new()
-    n = len(outer_pts)
-    if len(inner_pts) != n:
-        raise ValueError("outer_pts and inner_pts must match length")
-    v_bo = [bm.verts.new((x, y, z0)) for x, y in outer_pts]
-    v_bi = [bm.verts.new((x, y, z0)) for x, y in inner_pts]
-    v_to = [bm.verts.new((x, y, z1)) for x, y in outer_pts]
-    v_ti = [bm.verts.new((x, y, z1)) for x, y in inner_pts]
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((v_bo[i], v_bo[j], v_to[j], v_to[i]))
-        bm.faces.new((v_bi[j], v_bi[i], v_ti[i], v_ti[j]))
-        bm.faces.new((v_to[i], v_to[j], v_ti[j], v_ti[i]))
-        bm.faces.new((v_bo[j], v_bo[i], v_bi[i], v_bi[j]))
-    if bevel > 0.0:
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        edges = [e for e in bm.edges if any(abs(v.co.z - z1) < 1e-6 for v in e.verts) and all(abs(v.co.z - z1) < 1e-6 for v in e.verts)]
-        edges += [e for e in bm.edges if all(abs(v.co.z - z0) < 1e-6 for v in e.verts)]
-        bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=1, affect="EDGES")
-    return bm
+def polar(r, a):
+    return (r * cos(a), r * sin(a))
 
 
-def _involute_ring_pts(z_teeth, module_m, alpha_deg=20.0, steps=4):
-    alpha = math.radians(alpha_deg)
-    rp = 0.5 * module_m * z_teeth
-    rb = rp * math.cos(alpha)
-    ra = rp + module_m
-    rf = max(0.002, rp - 1.25 * module_m)
-    inv_a = math.tan(alpha) - alpha
-    half_tooth_p = math.pi / (2.0 * z_teeth)
+def circle(r, n=36, start=0):
+    return [polar(r, start + tau*i/n) for i in range(n)]
 
-    def flank_angle(r):
-        if r <= rb:
-            return half_tooth_p + inv_a
-        c = max(-1.0, min(1.0, rb / r))
-        phi = math.acos(c)
-        inv_phi = math.tan(phi) - phi
-        return half_tooth_p + inv_a - inv_phi
 
+def round_rect(w, h, r, steps=5):
     pts = []
-    r_start = max(rb, rf)
-    for k in range(z_teeth):
-        center = 2.0 * math.pi * k / z_teeth
-        # Root fillet start
-        a_root0 = center - flank_angle(r_start) - 0.14 * (2.0 * math.pi / z_teeth)
-        pts.append((rf * math.cos(a_root0), rf * math.sin(a_root0)))
-        if rf < rb:
-            a_rb = center - flank_angle(rb)
-            pts.append((rf * math.cos(a_rb), rf * math.sin(a_rb)))
-        for s in range(steps + 1):
-            r = r_start + (ra - r_start) * (s / steps)
-            ang = center - flank_angle(r)
-            pts.append((r * math.cos(ang), r * math.sin(ang)))
-        for s in range(steps, -1, -1):
-            r = r_start + (ra - r_start) * (s / steps)
-            ang = center + flank_angle(r)
-            pts.append((r * math.cos(ang), r * math.sin(ang)))
-        if rf < rb:
-            a_rb2 = center + flank_angle(rb)
-            pts.append((rf * math.cos(a_rb2), rf * math.sin(a_rb2)))
-        a_root1 = center + flank_angle(r_start) + 0.14 * (2.0 * math.pi / z_teeth)
-        pts.append((rf * math.cos(a_root1), rf * math.sin(a_root1)))
-    return pts, rf, ra
-
-
-def _circle_with_keyway_pts(n_pts, radius, key_w=0.006, key_d=0.0028):
-    pts = []
-    half_ang = math.asin(min(0.95, (key_w * 0.5) / radius))
-    for i in range(n_pts):
-        a = 2.0 * math.pi * i / n_pts
-        # Place keyway centered at +Y (pi/2)
-        da = ((a - math.pi * 0.5 + math.pi) % (2.0 * math.pi)) - math.pi
-        if abs(da) < half_ang:
-            pts.append((radius * math.cos(a), (radius + key_d)))
-        else:
-            pts.append((radius * math.cos(a), radius * math.sin(a)))
+    for i, (sx, sy) in enumerate([(1, 1), (-1, 1), (-1, -1), (1, -1)]):
+        for j in range(steps+1):
+            x, y = polar(r, pi/2 * (i + j/steps))
+            pts.append((sx*(w*.5-r) + x, sy*(h*.5-r) + y))
     return pts
 
 
-def _add_cylinder_bm(bm, radius, z0, z1, segs=48, center=(0.0, 0.0)):
-    bmesh.ops.create_cone(
-        bm,
-        cap_ends=True,
-        cap_tris=False,
-        segments=segs,
-        radius1=radius,
-        radius2=radius,
-        depth=z1 - z0,
-        matrix=Matrix.Translation((center[0], center[1], 0.5 * (z0 + z1))),
-    )
+def rotate(path, angle):
+    c, s = cos(angle), sin(angle)
+    return [(c*x - s*y, s*x + c*y) for x, y in path]
 
 
-def _add_box_bm(bm, size_xyz, center_xyz):
-    bmesh.ops.create_cube(
-        bm,
-        size=1.0,
-        matrix=Matrix.Translation(center_xyz) @ Matrix.Diagonal((size_xyz[0], size_xyz[1], size_xyz[2], 1.0)),
-    )
+def inset(path, b):
+    """Constant-width, mitered edge break on a CCW polygon."""
+    def normal(a, c):
+        dx, dy = c[0]-a[0], c[1]-a[1]
+        d = sqrt(dx*dx+dy*dy)
+        return (-dy/d, dx/d)
+    result = []
+    for i, p in enumerate(path):
+        u = normal(path[i-1], p)
+        v = normal(p, path[(i+1) % len(path)])
+        f = b / (1 + u[0]*v[0] + u[1]*v[1])
+        result.append((p[0]+(u[0]+v[0])*f, p[1]+(u[1]+v[1])*f))
+    return result
 
 
-def _add_spin_keyframes(obj, axis_idx=2, turns=1.0, frame_start=1, frame_end=61, steps=8):
-    obj.rotation_mode = "XYZ"
-    for i in range(steps + 1):
-        t = i / steps
-        frame = int(round(frame_start + t * (frame_end - frame_start)))
-        rot = [0.0, 0.0, 0.0]
-        rot[axis_idx] = 2.0 * math.pi * turns * t
-        obj.rotation_euler = tuple(rot)
-        obj.keyframe_insert(data_path="rotation_euler", frame=frame)
-    if obj.animation_data and obj.animation_data.action:
-        for layer in obj.animation_data.action.layers:
-            for strip in layer.strips:
-                for bag in strip.channelbags:
-                    for fc in bag.fcurves:
-                        for kp in fc.keyframe_points:
-                            kp.interpolation = "LINEAR"
+class Casting:
+    """One rigid group, keeping the number of glTF nodes and draw calls low."""
+    def __init__(self, name, origin=(0, 0, 0)):
+        self.name = name
+        self.origin = origin
+        self.verts, self.faces, self.slots, self.finishes = [], [], [], []
+        self.plane()
+
+    def plane(self, axis="Z", offset=(0, 0, 0)):
+        self.axis, self.offset = axis, offset
+        return self
+
+    def point(self, x, y, z):
+        if self.axis == "F":
+            x, y, z = x, -z, y
+        elif self.axis == "X":
+            x, y, z = z, x, y
+        elif self.axis == "Y":
+            x, y, z = -x, z, y
+        elif self.axis == "-X":
+            x, y, z = -z, -x, y
+        v = tuple(round((a + b - c) * 0.001, 9)
+                  for a, b, c in zip((x, y, z), self.offset, self.origin))
+        self.verts.append(v)
+        return len(self.verts)-1
+
+    def face(self, mat, indices):
+        self.faces.append(indices)
+        if mat not in self.finishes:
+            self.finishes.append(mat)
+        self.slots.append(self.finishes.index(mat))
+
+    def stitch(self, mat, a, b):
+        for i in range(len(a)):
+            self.face(mat, [a[i-1], a[i], b[i], b[i-1]])
+
+    def stamp(self, mat, outline, u, v, low, high, bevel=0, hole=None):
+        """Cut a profile, optionally with a concentric through bore."""
+        def layer(path, w):
+            return [self.point(u+x, v+y, w) for x, y in path]
+        def shell(path, amount):
+            if not bevel:
+                lo, hi = layer(path, low), layer(path, high)
+                self.stitch(mat, lo, hi)
+                return lo, hi
+            shrunk = inset(path, amount)
+            a = layer(shrunk, low)
+            b = layer(path, low + bevel)
+            c = layer(path, high - bevel)
+            d = layer(shrunk, high)
+            self.stitch(mat, a, b)
+            self.stitch(mat, b, c)
+            self.stitch(mat, c, d)
+            return a, d
+
+        if hole:
+            # Subdivide long tangent spans to preserve the bore wall across
+            # the rounded rectangle's straight sides when triangulating.
+            dense = []
+            for (x, y), (a, b) in zip(outline, outline[1:]+outline[:1]):
+                count = 6 if (x-a)**2 + (y-b)**2 > 5 else 1
+                dense.extend((x+(a-x)*i/count, y+(b-y)*i/count) for i in range(count))
+            outline = dense
+        lo, hi = shell(outline, bevel)
+        if hole:
+            # Keep the bore round regardless of how widely spaced the outer
+            # vertices happen to be. Merge a radial sweep of the two loops.
+            bore = circle(hole, 24)
+            a, b = shell(bore, -bevel)
+            for outer, inner, path in ((lo, a, inset(outline, bevel)), (hi, b, inset(outline, bevel))):
+                start = min(range(len(path)), key=lambda k: atan2(path[k][1], path[k][0]) % tau)
+                ring = outer[start:] + outer[:start]
+                angles = [atan2(y, x) % tau for x, y in path[start:] + path[:start]]
+                i = j = 0
+                m, n = len(ring), len(inner)
+                while i < m or j < n:
+                    if j == n or (i < m and angles[i] < tau*j/n):
+                        self.face(mat, [ring[i-1], ring[i], inner[j-1]])
+                        i += 1
+                    else:
+                        self.face(mat, [inner[j], inner[j-1], ring[i-1]])
+                        j += 1
+        else:
+            self.face(mat, lo[::-1])
+            self.face(mat, hi)
+
+    def plate(self, mat, u, v, w, h, low, high, r, bevel=0, n=5):
+        self.stamp(mat, round_rect(w, h, r, n), u, v, low, high, bevel)
+
+    def turn(self, mat, u, v, section, n=40):
+        """Revolve a closed axial section. A zero radius becomes a single pole."""
+        rows = []
+        for r, z in section:
+            if r == 0:
+                rows.append([self.point(u, v, z)])
+            else:
+                rows.append([self.point(u+x, v+y, z) for x, y in circle(r, n)])
+        for a, b in zip(rows[-1:] + rows[:-1], rows):
+            if len(a) == len(b) == 1:
+                continue
+            if len(a) == 1:
+                for j in range(n):
+                    self.face(mat, [a[0], b[j], b[j-1]])
+            elif len(b) == 1:
+                for j in range(n):
+                    self.face(mat, [b[0], a[j-1], a[j]])
+            else:
+                self.stitch(mat, a, b)
+
+    def sleeve(self, mat, u, v, bore, r, low, high, b=.18, n=24):
+        self.turn(mat, u, v, [(bore, low), (r-b, low), (r, low+b),
+                             (r, high-b), (r-b, high), (bore, high)], n)
+
+    def screw(self, u, v, z, r, mat=STEEL, depth=1):
+        """Button head, conical edge break and recessed black hex socket."""
+        h = r * .63 * depth
+        n = 24 if r > 2.7 else 12
+        rows = []
+        for size, level in [(.89, 0), (1, .22), (1, .60), (.8, 1), (.42, 1), (.42, .38)]:
+            if size == .42:
+                p = circle(size*r, 6)
+                path = [((x*(n//6-j)+x1*j)/(n//6), (y*(n//6-j)+y1*j)/(n//6))
+                        for (x, y), (x1, y1) in zip(p, p[1:]+p[:1]) for j in range(n//6)]
+            else:
+                path = circle(size*r, n)
+            rows.append([self.point(u+x, v+y, z+level*h) for x, y in path])
+        for i in range(1, len(rows)):
+            self.stitch(BLACK if i == 5 else mat, rows[i-1], rows[i])
+        self.face(mat, rows[0][::-1])
+        self.face(BLACK, rows[-1])
+
+    def finish(self):
+        obj = bpy.data.objects.new(self.name, None)
+        bpy.context.collection.objects.link(obj)
+        obj.location = tuple(x * .001 for x in self.origin)
+        CASTINGS.append((self, obj))
+        return obj
+
+    def mesh(self):
+        mesh = bpy.data.meshes.new(self.name)
+        mesh.from_pydata(self.verts, [], self.faces)
+        for m in self.finishes:
+            mesh.materials.append(load_material(m))
+        for f, i in zip(mesh.polygons, self.slots):
+            f.material_index = i
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.normal_update()
+        if not all(e.is_manifold and e.is_contiguous for e in bm.edges):
+            raise ValueError("Open or reversed edge in " + self.name)
+        if not all(f.calc_area() > 1.e-13 for f in bm.faces):
+            raise ValueError("Degenerate face in " + self.name)
+        for f in bm.faces:
+            f.smooth = True
+        for e in bm.edges:
+            e.smooth = e.calc_face_angle() < radians(33)
+        bm.to_mesh(mesh)
+        bm.free()
+        apply_box_uv(mesh, scale=75)
+        mesh.update()
+        return mesh
+
+    def components(self):
+        """Separate sealed shells by their common vertex indices."""
+        labels = list(range(len(self.verts)))
+        def root(i):
+            while labels[i] != i:
+                i = labels[i]
+            return i
+        for face in self.faces:
+            label = root(face[0])
+            for ix in face[1:]:
+                labels[root(ix)] = label
+        groups = {}
+        for face, m in zip(self.faces, self.slots):
+            groups.setdefault(root(face[0]), []).append((face, self.finishes[m]))
+        for shell in groups.values():
+            ids = sorted({i for face, m in shell for i in face})
+            verts = [self.verts[i] for i in ids]
+            remap = {k:i for i,k in enumerate(ids)}
+            faces = tuple((tuple(remap[i] for i in face), mat) for face, mat in shell)
+            yield verts, faces
+
+CASTINGS = []
+
+
+def link_components():
+    """Link repeated machined parts instead of storing duplicate glTF buffers."""
+    shared = {}
+    unique = {}
+    for cast, root in CASTINGS:
+        unique[root] = Casting(cast.name+"_body")
+        for vs, fs in cast.components():
+            origin = vs[0]
+            shape = tuple(tuple(round(u-v, 7) for u,v in zip(p, origin)) for p in vs)
+            shared.setdefault((shape, fs), []).append((root, origin, vs))
+    for i, ((shape, fs), instances) in enumerate(shared.items()):
+        if len(instances) == 1 or len(shape) < 40:
+            for root, origin, vs in instances:
+                body = unique[root]
+                start = len(body.verts)
+                body.verts.extend(vs)
+                for face, mat in fs:
+                    body.face(mat, [k+start for k in face])
+            continue
+        name = instances[0][0].name.split("_")[0]+"_linked_"+str(i)
+        repeated = Casting(name)
+        repeated.verts = instances[0][2]
+        for face, mat in fs:
+            repeated.face(mat, face)
+        mesh = repeated.mesh()
+        for j, (root, origin, vs) in enumerate(instances):
+            obj = bpy.data.objects.new(name+"_"+str(j), mesh)
+            bpy.context.collection.objects.link(obj)
+            obj.parent = root
+            obj.location = tuple(u-v for u,v in zip(origin, instances[0][1]))
+    for root, body in unique.items():
+        if not body.verts:
+            continue
+        obj = bpy.data.objects.new(body.name, body.mesh())
+        bpy.context.collection.objects.link(obj)
+        obj.parent = root
+    CASTINGS.clear()
+
+
+def animate(obj, samples, prop="rotation_euler"):
+    for frame, value in samples:
+        if prop == "rotation_euler":
+            obj.rotation_euler = value
+        else:
+            obj.location = value
+        obj.keyframe_insert(data_path=prop, frame=frame)
+    for layer in obj.animation_data.action.layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                for curve in bag.fcurves:
+                    for key in curve.keyframe_points:
+                        key.interpolation = "LINEAR"
+
+
+def wheel_profile(teeth, module, helix=0, phase=0, shift=0, pressure=20, samples=5):
+    """Sample an involute gear using the normal module and normal pressure angle."""
+    b = radians(helix)
+    a = radians(pressure)
+    at = atan(tan(a)/cos(b))
+    rp = teeth*module/(2*cos(b))
+    rb = rp*cos(at)
+    rf = rp-module*(1.25-shift)
+    ra = rp+module*(1+shift)
+    pitch = (pi/2+2*shift*tan(a)-.042)/teeth
+    def half(r):
+        p = acos(min(1, rb/r))
+        return pitch+(tan(at)-at)-(tan(p)-p)
+    start = max(rb, rf+.19*module)
+    fillet = min(.16*module/rp, (pi/teeth-half(start))*.55)
+    flank = [(rf, half(start)+fillet)]
+    for j in range(samples):
+        r = start+(ra-start)*j/(samples-1)
+        flank.append((r, half(r)))
+    profile = []
+    for i in range(teeth):
+        t = phase+tau*i/teeth
+        profile += [polar(r, t-w) for r,w in flank]
+        profile += [polar(r, t+w) for r,w in reversed(flank)]
+    return profile, rp
+
+
+def geared(g, mat, teeth, module, low, high, bore, phase=0, shift=0,
+           helix=0, slices=1, samples=5, bevel=.33):
+    path, pitch = wheel_profile(teeth, module, helix, phase, shift, samples=samples)
+    chamfer = inset(path, bevel)
+    def section(outline, z):
+        twist = (z-low)*tan(radians(helix))/pitch
+        return [g.point(x,y,z) for x,y in rotate(outline, twist)]
+    low_edge = section(chamfer, low)
+    prev = low_edge
+    for i in range(slices+1):
+        z = low+bevel+(high-low-2*bevel)*i/slices
+        row = section(path, z)
+        g.stitch(mat, prev, row)
+        prev = row
+    high_edge = section(chamfer, high)
+    g.stitch(mat, prev, high_edge)
+    # The root bore is circular and needs no redundant axial loops.
+    step = samples+1
+    source = [polar(bore, atan2(y, x)) for x,y in path[::step]]
+    a = section(source, low)
+    b = section(source, high)
+    g.stitch(mat, b, a)
+    n = len(path)
+    for rim, inside in ((low_edge,a), (high_edge,b)):
+        for i in range(0,n,step):
+            idx = i//step
+            g.face(mat, [rim[(i+j)%n] for j in range(step+1)] +
+                   [inside[(idx+1)%len(inside)], inside[idx]])
+
+
+def shaft_seat(g, mat, shaft, r, z0, z1, key, depth):
+    """Ring whose bore has a straight-sided key seat and a flat bottom."""
+    a = asin(key/(2*shaft))
+    start = pi/2+a
+    path = [polar(shaft, start+(tau-2*a)*j/56) for j in range(57)]
+    path += [(key/2, shaft+depth), (-key/2, shaft+depth)]
+    rows = [[g.point(x,y,z) for x,y in path] for z in (z0,z1)]
+    angles = [atan2(y,x) for x,y in path]
+    for radius, z in ((r-.64,z1),(r,z1-.64),(r,z0+.64),(r-.64,z0)):
+        rows.append([g.point(*polar(radius,t),z) for t in angles])
+    for a,b in zip(rows, rows[1:]+rows[:1]):
+        g.stitch(mat, a, b)
+
+
+def keyed(g, mat, shaft, radius, top, end):
+    # The captive key and the shaft travel with the hub.
+    key = 6 if shaft >= 11 else 5
+    depth = 2.85 if shaft >= 11 else 2.35
+    shaft_seat(g, mat, shaft, radius, 5, top, key, depth)
+    g.turn(CHROME, 0,0, [(0,5), (shaft-.28,5), (shaft-.04,5.24),
+           (shaft-.04,end-1.03), (shaft-.42,end-.58), (shaft-1,end), (0,end)], 64)
+    g.plate(STEEL, 0, shaft+depth/2-.15, key-.08, depth+.22, 7, top-.12, .46, .16)
+    g.sleeve(BLACK, 0,0, 0, shaft*.78, end, end+.9, .15, 40)
+    g.screw(0,0,end+.9, shaft*.56, mat, .74)
+
+
+def stand(name, mat, r):
+    g = Casting(name)
+    g.turn(BLACK, 0,0, [(0,0),(r-1.1,0),(r-.35,.75),(r-.35,1.4),
+                   (r-1.1,2.15),(0,2.15)], 72)
+    g.turn(mat, 0,0, [(0,2.15),(r-.4,2.15),(r,2.55),(r,3.55),
+                   (r-.45,4),(r-1.65,4),(r-1.65,4.65),(r-2,5),(0,5)], 72)
+    return g.finish()
+
+
+def spokes(g, mat, hub, bore, centre, depth, count, width, offset=0, sweep=.15):
+    for i in range(count):
+        angle = offset+tau*i/count
+        def side(t, sign):
+            r = hub-.46+(bore-hub+.92)*t
+            half = width*(.60-.18*t+.22*(2*t-1)**4)
+            return polar(r, angle+sweep*t*t+sign*half/r)
+        outline = [side(j/8,-1) for j in range(9)]
+        outline += [side(j/8,1) for j in range(8,-1,-1)]
+        g.stamp(mat, outline, 0,0, centre-depth/2,centre+depth/2, .47)
+
+
+def markers(g, mat, count, radius, z, size, offset=0):
+    """Index one station in contrasting metal, for motion legibility."""
+    for i in range(count):
+        a = offset+i*tau/count
+        x,y = polar(radius, a)
+        g.sleeve(BLUE if i==0 else mat, x,y,0,size,z,z+.42,.12,20)
+
+
+def start_display(last=61):
+    scene = bpy.context.scene
+    scene.frame_start, scene.frame_end = 1,last
+    scene.render.fps = 24
+
+
+def spin(obj, turns, axis=2):
+    n = bpy.context.scene.frame_end-1
+    frames = []
+    for i in range(n+1):
+        angle = [0.,0.,0.]
+        angle[axis] = tau*turns*i/n
+        frames.append((i+1, angle))
+    animate(obj,frames)
+
+
+def complete():
+    link_components()
+    bpy.context.scene.frame_set(1)
 
 
 def build_part():
-    scene = bpy.context.scene
-    scene.frame_start = 1
-    scene.frame_end = 61
-
-    mat_brass = load_material("brushed_brass")
-    mat_bronze = load_material("phosphor_bronze")
-    mat_chrome = load_material("hardened_chrome")
-    mat_oxide = load_material("oxide_black_steel")
-
-    # 1. Grounded stationary thrust pedestal collar (z = 0.000 .. 0.005)
-    bm_col = bmesh.new()
-    n_col = 64
-    outer_col = [(0.026 * math.cos(2 * math.pi * i / n_col), 0.026 * math.sin(2 * math.pi * i / n_col)) for i in range(n_col)]
-    inner_col = [(0.0108 * math.cos(2 * math.pi * i / n_col), 0.0108 * math.sin(2 * math.pi * i / n_col)) for i in range(n_col)]
-    bm_col = _make_annular_extrude(outer_col, inner_col, 0.0, 0.005, bevel=0.0005)
-    m_col = _recalc_and_uv(bm_col, uv_scale=12.0)
-    m_col.name = "k001_thrust_collar_mesh"
-    obj_col = bpy.data.objects.new("k001_thrust_collar", m_col)
-    bpy.context.collection.objects.link(obj_col)
-    obj_col.data.materials.append(mat_bronze)
-
-    # 2. Stationary grounded hardened chrome center mandrel + DIN key feather (z = 0.000 .. 0.048)
-    bm_pin = bmesh.new()
-    _add_cylinder_bm(bm_pin, 0.011, 0.0, 0.048, segs=48)
-    _add_box_bm(bm_pin, (0.0056, 0.0055, 0.045), (0.0, 0.0112, 0.0225))
-    # Flanged base foot under pin at z=0
-    _add_cylinder_bm(bm_pin, 0.018, 0.0, 0.003, segs=48)
-    m_pin = _recalc_and_uv(bm_pin, uv_scale=14.0)
-    m_pin.name = "k001_center_mandrel_mesh"
-    obj_pin = bpy.data.objects.new("k001_center_mandrel", m_pin)
-    bpy.context.collection.objects.link(obj_pin)
-    obj_pin.data.materials.append(mat_chrome)
-
-    # 3. Rotating 24T M4 involute gear rim + web + ribs + stepped keyway hub (z = 0.0045 .. 0.042)
-    outer_pts, rf, ra = _involute_ring_pts(24, 0.004, alpha_deg=20.0, steps=4)
-    r_rim_in = 0.036
-    inner_rim = [(r_rim_in * math.cos(a), r_rim_in * math.sin(a)) for a in (math.atan2(y, x) for x, y in outer_pts)]
-    bm_gear = _make_annular_extrude(outer_pts, inner_rim, 0.008, 0.036, bevel=0.0)
-
-    # Recessed central web (z = 0.016 .. 0.028) joining rim to hub
-    n_w = 64
-    w_out = [(0.0372 * math.cos(2 * math.pi * i / n_w), 0.0372 * math.sin(2 * math.pi * i / n_w)) for i in range(n_w)]
-    w_in = [(0.019 * math.cos(2 * math.pi * i / n_w), 0.019 * math.sin(2 * math.pi * i / n_w)) for i in range(n_w)]
-    bm_web = _make_annular_extrude(w_out, w_in, 0.016, 0.028)
-
-    # Stepped boss hub with DIN 6885 keyway (z = 0.0045 .. 0.042)
-    h_out = [(0.021 * math.cos(2 * math.pi * i / n_w), 0.021 * math.sin(2 * math.pi * i / n_w)) for i in range(n_w)]
-    h_in = _circle_with_keyway_pts(n_w, 0.0112, key_w=0.006, key_d=0.0028)
-    bm_hub = _make_annular_extrude(h_out, h_in, 0.0045, 0.042, bevel=0.0006)
-
-    # Merge web, hub, and 6 radial stiffening ribs into bm_gear
-    for src_bm in (bm_web, bm_hub):
-        me_tmp = bpy.data.meshes.new("_merge")
-        src_bm.to_mesh(me_tmp)
-        src_bm.free()
-        bm_gear.from_mesh(me_tmp)
-        bpy.data.meshes.remove(me_tmp)
-
-    for s in range(6):
-        ang = s * math.pi / 3.0
-        bm_rib = bmesh.new()
-        _add_box_bm(bm_rib, (0.0185, 0.0055, 0.020), (0.0285, 0.0, 0.022))
-        bmesh.ops.rotate(bm_rib, verts=bm_rib.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(ang, 3, "Z"))
-        me_r = bpy.data.meshes.new("_rib")
-        bm_rib.to_mesh(me_r)
-        bm_rib.free()
-        bm_gear.from_mesh(me_r)
-        bpy.data.meshes.remove(me_r)
-
-    m_gear = _recalc_and_uv(bm_gear, uv_scale=32.0)
-    m_gear.name = "k001_spur_gear_mesh"
-    obj_gear = bpy.data.objects.new("k001_spur_gear", m_gear)
-    bpy.context.collection.objects.link(obj_gear)
-    obj_gear.data.materials.append(mat_brass)
-
-    # 4. Captive M5 set screw in hub collar (parented to rotating gear)
-    bm_scr = bmesh.new()
-    _add_cylinder_bm(bm_scr, 0.0026, -0.004, 0.004, segs=16)
-    bmesh.ops.rotate(bm_scr, verts=bm_scr.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi * 0.5, 3, "Y"))
-    bmesh.ops.translate(bm_scr, verts=bm_scr.verts, vec=(0.0195, 0.0, 0.038))
-    m_scr = _recalc_and_uv(bm_scr, uv_scale=20.0)
-    m_scr.name = "k001_set_screw_mesh"
-    obj_scr = bpy.data.objects.new("k001_set_screw", m_scr)
-    bpy.context.collection.objects.link(obj_scr)
-    obj_scr.parent = obj_gear
-    obj_scr.data.materials.append(mat_oxide)
-
-    _add_spin_keyframes(obj_gear, axis_idx=2, turns=1.0, frame_start=1, frame_end=61, steps=8)
-    scene.frame_set(1)
+    start_display()
+    stand("k001_thrust_collar", BRONZE, 26)
+    g = Casting("k001_spur_gear")
+    geared(g, BRASS,24,4, 8,36,36, samples=6, bevel=.49)
+    keyed(g, BRASS,11,20.5,42,48)
+    # Leave deep space between the six swept ribs, as in a cored casting.
+    spokes(g, BRASS,20.5,36,22,15.5,6,5.65)
+    g.sleeve(BRONZE,0,0,34.65,37.7,32.5,34,.3,84)
+    g.sleeve(BRASS,0,0,34.65,36.6,13.5,32.5,.4,84)
+    g.sleeve(BRONZE,0,0,34.65,37.7,12,13.5,.3,84)
+    g.sleeve(BRONZE,0,0,15.15,18.95,42,42.74,.2,72)
+    for i in range(6):
+        x,y=polar(17.03,tau*i/6)
+        g.screw(x,y,42.74,1.6,STEEL)
+    g.sleeve(BRONZE,0,0,37.1,38.26,36,36.32,.09,96)
+    markers(g,STEEL,12,40.54,36,1.42)
+    g.plane("X")
+    g.screw(0,37.85,20.3,2.58,BLACK)
+    spin(g.finish(),1)
+    complete()

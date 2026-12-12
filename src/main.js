@@ -1,6 +1,6 @@
 import { Museum, countLine, credit, deskUrl, markerLabel, readBoard, readJSON, watchMuseum } from './museum-live.js';
-import { CATALOG_URL, createBenchViewer, pieceUrl } from './shared-viewer.js';
-import { claimUrl, exhibitLink, exhibitNote, partFormats, selectExhibit } from './viewer.js';
+import { createBenchViewer, fallbackCatalogFromIndex, pieceUrl } from './shared-viewer.js';
+import { claimUrl, clipLabel, exhibitLink, exhibitNote, matchingFiles, partFormats, selectExhibit } from './viewer.js';
 
 const byId = id => document.getElementById(id);
 const showText = (id, text) => { const el = byId(id); if (el) el.textContent = text; };
@@ -13,9 +13,10 @@ const make = (tag, className, text) => {
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let activeId = null;
-let liveCatalogDoc = null;
-let viewerMounted = false;
-let viewerMounting = false;
+let served = null;
+let galleryKey = null;
+let viewerKey = null;
+let sheetId = null;
 const itemSpecs = new Map();
 const cards = new Map();
 const museum = new Museum();
@@ -24,12 +25,12 @@ const fallback = new Map();
 function syncMotionUI({ playing, hasAnimations = true }) {
   const btn = byId('motion');
   if (btn) {
-    btn.textContent = playing ? 'Pause motion' : 'Play motion';
+    btn.textContent = playing ? 'Pause all motion' : 'Play all motion';
     btn.setAttribute('aria-pressed', String(playing));
     btn.dataset.running = String(playing);
     btn.disabled = !hasAnimations;
   }
-  showText('motion-state', playing ? 'Animated' : 'Paused');
+  showText('motion-state', hasAnimations ? (playing ? 'Bench playing' : 'Bench paused') : 'Static');
 }
 
 syncMotionUI({ playing: !motionPreference.matches, hasAnimations: true });
@@ -52,26 +53,57 @@ function focusExhibit() {
   byId('exhibit')?.scrollIntoView({ block: 'start' });
 }
 
-async function fetchLiveCatalog() {
+// The index controls what is on display. Optional Pages derivatives may
+// arrive later, or belong to an earlier publishing run with the same IDs.
+async function loadFormats() {
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
   try {
-    const res = await fetch(CATALOG_URL, { credentials: 'omit' });
-    if (!res.ok) return null;
-    const doc = await res.json();
-    return Array.isArray(doc?.pieces) ? doc : null;
+    const data = await readJSON('./catalog.json', AbortSignal.timeout(6000));
+    if (Array.isArray(data?.pieces)) {
+      served = data;
+      render();
+    }
   } catch {
-    return null;
+    // The index still supplies glTF, source files and the studio views.
   }
 }
 
-async function ensureViewerMounted() {
-  if (viewerMounted || viewerMounting || !museum.index) return;
-  viewerMounting = true;
+function showBenchPhoto(part) {
+  const photo = make('img');
+  photo.id = 'bench-photo';
+  photo.alt = part.title;
+  photo.src = partFormats(part.id, part).thumb;
+  byId('part-viewer').replaceChildren(photo);
+  byId('motion').hidden = true;
+  byId('view-overview').hidden = true;
+  showText('motion-state', 'Studio render');
+  showText('bench-hint', 'Interactive viewer unavailable. Open the studio views below.');
+}
+
+async function syncBench(parts, key) {
+  if (key === viewerKey) return;
+  viewerKey = key;
+  if (!parts.length) {
+    bench.dispose();
+    return;
+  }
+  const index = { items: parts };
+  const catalog = fallbackCatalogFromIndex(index);
+  for (const entry of catalog.pieces) {
+    const part = parts.find(row => row.id === entry.item_id);
+    const fmt = partFormats(part.id, part);
+    entry.files.gltf.url = new URL(fmt.gltf, document.baseURI).href;
+    entry.thumbnail_url = new URL(fmt.thumb, document.baseURI).href;
+  }
   try {
-    if (!liveCatalogDoc) liveCatalogDoc = await fetchLiveCatalog();
-    await bench.mountCatalog(museum.index, liveCatalogDoc);
-    viewerMounted = true;
-  } finally {
-    viewerMounting = false;
+    byId('motion').hidden = false;
+    byId('view-overview').hidden = false;
+    showText('bench-hint', 'Drag to orbit · Pick a part · 0 to reset');
+    await bench.mountCatalog(index, catalog);
+    if (viewerKey === key && location.hash === `#${activeId}`) bench.focus(activeId);
+  } catch {
+    const current = parts.find(p => p.id === activeId) ?? parts[0];
+    if (viewerKey === key) showBenchPhoto(current);
   }
 }
 
@@ -92,17 +124,21 @@ async function loadPartSpec(id) {
   }
 }
 
-function renderSpecTable(part, specDoc, catPiece) {
+function renderSpecTable(part, specDoc) {
   const tbody = byId('spec-rows');
   if (!tbody) return;
   const rows = [];
   const specs = specDoc?.spec?.specs ?? specDoc?.detail?.specs ?? {};
   for (const [k, v] of Object.entries(specs)) {
-    if (v != null) rows.push([k.replace(/_/g, ' '), String(v)]);
+    if (v == null) continue;
+    const label = k.replace(/_(deg|mm)$/, '').replace(/_/g, ' ').replace(/^od\b/, 'OD');
+    const unit = k.endsWith('_mm') ? ' mm' : k.endsWith('_deg') ? '°' : '';
+    rows.push([label, String(v) + unit]);
   }
   if (part.geometry?.triangles) rows.push(['triangles', part.geometry.triangles.toLocaleString()]);
-  if (catPiece?.size_m) rows.push(['size (m)', catPiece.size_m.map(n => Number(n).toFixed(3)).join(' × ')]);
-  rows.push(['animation', part.geometry?.animations > 0 ? `${part.geometry.animations} kinematic clip` : 'static']);
+  const size = part.geometry?.bounds?.extent;
+  if (size) rows.push(['size in mm (W × H × D)', size.map(n => Number((n * 1000).toFixed(1))).join(' × ')]);
+  rows.push(['motion', clipLabel(part)]);
   rows.push(['licence', part.part?.licence || 'CC0-1.0']);
   tbody.replaceChildren(...rows.map(([k, v]) => {
     const tr = make('tr');
@@ -115,9 +151,9 @@ function renderSpecTable(part, specDoc, catPiece) {
 
 async function paintExhibit(part, { focusViewer = false } = {}) {
   activeId = part.id;
-  const fmt = partFormats(part.id);
-  const catPiece = liveCatalogDoc?.pieces?.find(p => (p.item_id || p.id) === part.id);
-  const pieceHref = catPiece?.piece_url || pieceUrl(part.id);
+  const fmt = partFormats(part.id, part);
+  const files = matchingFiles(part, served);
+  const pieceHref = pieceUrl(part.id);
 
   document.title = `${part.title} · Gear Museum`;
   for (const [id, card] of cards) {
@@ -136,19 +172,23 @@ async function paintExhibit(part, { focusViewer = false } = {}) {
   const arLink = byId('ar-link');
   const arThumb = byId('ar-thumb');
   if (arLink && arThumb) {
-    arLink.href = catPiece?.files?.usdz?.url || fmt.usdz;
+    arLink.hidden = !files.usdz?.url;
+    arLink.href = fmt.usdz;
     arThumb.src = fmt.thumb;
     arThumb.alt = `View ${part.title} in AR`;
   }
 
-  renderSpecTable(part, itemSpecs.get(part.id), catPiece);
-
-  byId('dl-glb').href = catPiece?.files?.glb?.url || fmt.glb;
-  byId('dl-gltf').href = catPiece?.files?.gltf?.url || fmt.gltf;
-  byId('dl-usdz').href = catPiece?.files?.usdz?.url || fmt.usdz;
+  renderSpecTable(part, itemSpecs.get(part.id));
+  for (const format of ['glb', 'usdz']) {
+    const link = byId(`dl-${format}`);
+    link.href = fmt[format];
+    link.hidden = !files[format]?.url;
+  }
+  byId('dl-gltf').href = fmt.gltf;
   byId('dl-build').href = fmt.buildPy;
   byId('dl-json').href = fmt.partJson;
-  byId('view-contact').href = fmt.contact;
+  byId('view-contact').hidden = !fmt.contact;
+  byId('view-contact').href = fmt.contact ?? fmt.thumb;
   byId('manual-link').hidden = true;
   showText('copy', 'Copy link');
   showText('copy-status', '');
@@ -158,18 +198,18 @@ async function paintExhibit(part, { focusViewer = false } = {}) {
     bench.focus(part.id);
   }
 
-  await ensureViewerMounted();
+  if (byId('bench-photo')) showBenchPhoto(part);
 
   const specDoc = await loadPartSpec(part.id);
   if (activeId === part.id && specDoc) {
-    renderSpecTable(part, specDoc, liveCatalogDoc?.pieces?.find(p => (p.item_id || p.id) === part.id));
+    renderSpecTable(part, specDoc);
   }
 }
 
 function paintCard(part) {
-  const fmt = partFormats(part.id);
-  const catPiece = liveCatalogDoc?.pieces?.find(p => (p.item_id || p.id) === part.id);
-  const pieceHref = catPiece?.piece_url || pieceUrl(part.id);
+  const fmt = partFormats(part.id, part);
+  const files = matchingFiles(part, served);
+  const pieceHref = pieceUrl(part.id);
 
   const li = make('li', 'card-wrap');
   const card = make('article', 'prop-card');
@@ -180,13 +220,16 @@ function paintCard(part) {
   img.src = fmt.thumb;
   img.alt = `${part.id.toUpperCase()} ${part.title}`;
   img.loading = 'lazy';
+  img.decoding = 'async';
+  img.width = 1056;
+  img.height = 792;
   previewLink.append(img);
 
   const body = make('div', 'prop-body');
   const top = make('div', 'prop-top');
   top.append(
     make('span', 'prop-id', part.id.toUpperCase()),
-    make('span', 'pill', part.geometry?.animations > 0 ? 'Animated · 0.000m' : 'Verified · 0.000m'),
+    make('span', 'pill', clipLabel(part)),
   );
   const h3 = make('h3', '', part.title);
   const metaText = [
@@ -199,15 +242,25 @@ function paintCard(part) {
   const actions = make('div', 'prop-links');
   const inspect = make('a', '', 'Inspect 3D');
   inspect.href = `#${part.id}`;
+  // The same fragment does not fire hashchange after returning to the overview.
+  for (const link of [previewLink, inspect]) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || location.hash !== link.hash) return;
+      event.preventDefault();
+      void paintExhibit(part, { focusViewer: true });
+      focusExhibit();
+    });
+  }
   const piecePage = make('a', '', 'Piece page ↗');
   piecePage.href = pieceHref;
   piecePage.target = '_blank';
   piecePage.rel = 'noopener';
   const ar = make('a', 'ar-chip');
   ar.setAttribute('rel', 'ar');
-  ar.href = catPiece?.files?.usdz?.url || fmt.usdz;
+  ar.href = fmt.usdz;
   const arMini = make('img');
-  arMini.src = fmt.thumb;
+  arMini.loading = 'lazy';
+  if (files.usdz?.url) arMini.src = fmt.thumb;
   arMini.alt = '';
   arMini.width = 18;
   arMini.height = 18;
@@ -215,11 +268,17 @@ function paintCard(part) {
   const dlBuild = make('a', '', 'build.py');
   dlBuild.href = fmt.buildPy;
   dlBuild.target = '_blank';
-  const contactBtn = make('button', 'link-btn', '4-view');
-  contactBtn.type = 'button';
-  contactBtn.addEventListener('click', () => openLightbox(fmt.contact, `${part.id.toUpperCase()} — ${part.title}`));
-
-  actions.append(inspect, piecePage, ar, dlBuild, contactBtn);
+  actions.append(inspect, piecePage);
+  if (files.usdz?.url) actions.append(ar);
+  actions.append(dlBuild);
+  if (fmt.contact) {
+    const sheet = make('button', 'link-btn', 'Four views');
+    sheet.type = 'button';
+    sheet.setAttribute('aria-haspopup', 'dialog');
+    sheet.setAttribute('aria-label', `Four views of ${part.title}`);
+    sheet.addEventListener('click', () => openSheet(part.id));
+    actions.append(sheet);
+  }
   body.append(top, h3, meta, actions);
   card.append(previewLink, body);
   li.append(card);
@@ -253,48 +312,72 @@ function render() {
   const line = countLine(sortedBuilt, museum.board);
   showText('count-line', line);
   showText('collection-count', line);
-  const totalSlots = museum.board?.tickets?.size ?? museum.index.counts?.total ?? sortedBuilt.length;
-  const openCount = museum.board ? museum.board.open : Math.max(0, totalSlots - sortedBuilt.length);
+  const openList = museum.openSlots(fallback.values());
+  const totalSlots = museum.index.counts?.total ?? sortedBuilt.length + openList.length;
+  const available = openList.filter(row => !museum.marker(row.id)).length;
+  const animated = sortedBuilt.filter(part => part.geometry?.animations).length;
+  const formats = ['gltf', ...['glb', 'usdz'].filter(format =>
+    sortedBuilt.some(part => matchingFiles(part, served)[format]?.url))];
+  showText('stat-formats', formats.map(fmt => fmt === 'gltf' ? 'glTF' : fmt.toUpperCase()).join(' · '));
+  showText('stat-motion', `${animated} animated`);
+  showText('stat-motion-sub', `${sortedBuilt.length - animated} static models`);
   showText('stat-built', `${sortedBuilt.length} / ${totalSlots} parts`);
-  showText('stat-built-sub', `${sortedBuilt.length} built · ${openCount} open on the desk`);
+  showText('stat-built-sub', `${available} available on the desk`);
 
-  cards.clear();
-  byId('catalogue').replaceChildren(...sortedBuilt.map(paintCard));
-  byId('collection').hidden = sortedBuilt.length === 0;
-
-  const openList = museum.openSlots().length ? museum.openSlots() : [...fallback.values()];
+  // Live activity polls must not destroy focused card controls or replay the scene.
+  const modelKey = JSON.stringify(sortedBuilt);
+  const nextKey = modelKey + formats.join() + (served?.commit ?? '');
+  const newCards = galleryKey !== nextKey;
+  if (newCards) {
+    galleryKey = nextKey;
+    cards.clear();
+    byId('catalogue').replaceChildren(...sortedBuilt.map(paintCard));
+    byId('collection').hidden = !sortedBuilt.length;
+    if (sheetId && !cards.has(sheetId)) byId('lightbox').close();
+  }
   const tierVal = byId('tier-filter')?.value ?? 'all';
   const filteredSlots = openList.filter(s => tierVal === 'all' || s.tier === tierVal);
   byId('slots').replaceChildren(...filteredSlots.map(slotCard));
-  showText('slot-count', `${filteredSlots.length} open slot${filteredSlots.length === 1 ? '' : 's'} ready for contributors and their agents`);
+  showText('slot-count', `${filteredSlots.length} slot${filteredSlots.length === 1 ? '' : 's'} shown · ${filteredSlots.filter(s => !museum.marker(s.id)).length} available`);
   byId('workshop').hidden = openList.length === 0;
 
   byId('load-status').hidden = sortedBuilt.length > 0;
-  if (sortedBuilt.length > 0) {
-    const hasHashMatch = Boolean(location.hash && sortedBuilt.some(p => `#${p.id}` === location.hash));
-    const chosen = selectExhibit(sortedBuilt, location.hash);
-    if (chosen && chosen.id !== activeId) {
-      void paintExhibit(chosen, { focusViewer: hasHashMatch });
-    }
+  if (sortedBuilt.length) {
+    const chosen = sortedBuilt.find(p => `#${p.id}` === location.hash)
+      ?? sortedBuilt.find(p => p.id === activeId)
+      ?? selectExhibit(sortedBuilt, location.hash);
+    if (newCards || chosen.id !== activeId) void paintExhibit(chosen);
+  } else {
+    byId('exhibit').hidden = true;
+    activeId = null;
+    showText('load-status', 'No published exhibits are available.');
   }
+  void syncBench(sortedBuilt, modelKey);
 }
 
-function openLightbox(src, caption) {
+function showImage(src, caption, position = '') {
   const lb = byId('lightbox');
   const img = byId('lb-img');
-  const cap = byId('lb-cap');
-  if (!lb || !img || !cap) return;
+  byId('lb-full').href = src;
   img.src = src;
-  img.alt = caption || '';
-  cap.textContent = caption || '';
-  lb.classList.add('open');
+  img.alt = caption;
+  showText('lb-cap', caption);
+  showText('lb-index', position);
+  for (const control of ['lb-prev', 'lb-next']) byId(control).hidden = !position;
+  if (!lb.open) lb.showModal();
 }
 
-function closeLightbox() {
-  const lb = byId('lightbox');
-  const img = byId('lb-img');
-  if (lb) lb.classList.remove('open');
-  if (img) img.src = '';
+function openSheet(id, step = 0) {
+  const all = museum.parts().filter(part => partFormats(part.id, part).contact);
+  const at = all.findIndex(part => part.id === id);
+  if (at < 0) return;
+  const i = (at + step + all.length) % all.length;
+  const part = all[i];
+  const maker = credit(part.builder ?? part.part?.handle);
+  sheetId = part.id;
+  showImage(partFormats(part.id, part).contact,
+    `${part.id.toUpperCase()} · ${part.title} · ${maker}`,
+    all.length > 1 ? `${i + 1} / ${all.length}` : '');
 }
 
 async function loadExtras() {
@@ -302,6 +385,8 @@ async function loadExtras() {
     const manifest = await (await fetch('./kit/materials/manifest.json')).json();
     const grid = byId('mats-grid');
     if (grid && manifest?.materials) {
+      showText('stat-materials', `${Object.keys(manifest.materials).length} materials`);
+      showText('stat-textures', `${manifest.texture_count} texture maps · SHA-256 locked`);
       grid.replaceChildren(...Object.values(manifest.materials).map(m => {
         const box = make('div', 'mat-box');
         box.append(make('code', '', m.id), make('span', '', m.title));
@@ -312,6 +397,7 @@ async function loadExtras() {
   try {
     const rows = await (await fetch('./src/plinths.json')).json();
     for (const row of rows) fallback.set(row.id, row);
+    if (!museum.index?.open_slots) render();
   } catch {}
 }
 
@@ -325,6 +411,7 @@ const watch = watchMuseum(museum, reason => {
   if (first) {
     first = false;
     void loadExtras();
+    void loadFormats();
     if (location.hash && museum.parts().some(p => `#${p.id}` === location.hash)) focusExhibit();
   }
 });
@@ -343,16 +430,37 @@ const watch = watchMuseum(museum, reason => {
 byId('motion')?.addEventListener('click', () => bench.toggleMotion());
 byId('view-overview')?.addEventListener('click', () => bench.resetOverview());
 byId('tier-filter')?.addEventListener('change', render);
-byId('lb-close')?.addEventListener('click', closeLightbox);
-byId('lightbox')?.addEventListener('click', e => { if (e.target === byId('lightbox')) closeLightbox(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
-document.querySelectorAll('img[data-caption]').forEach(img => {
-  img.addEventListener('click', () => openLightbox(img.getAttribute('src'), img.getAttribute('data-caption')));
+const lightbox = byId('lightbox');
+byId('lb-close').addEventListener('click', () => lightbox.close());
+byId('lb-prev').addEventListener('click', () => openSheet(sheetId, -1));
+byId('lb-next').addEventListener('click', () => openSheet(sheetId, 1));
+lightbox.addEventListener('keydown', e => {
+  if (!sheetId || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openSheet(sheetId, e.key === 'ArrowRight' ? 1 : -1);
+});
+lightbox.addEventListener('click', e => {
+  if (e.target === lightbox) lightbox.close();
+});
+lightbox.addEventListener('close', () => {
+  byId('lb-img').removeAttribute('src');
+  sheetId = null;
+});
+byId('view-contact').addEventListener('click', e => {
+  e.preventDefault();
+  openSheet(activeId);
+});
+byId('hero-zoom').addEventListener('click', e => {
+  e.preventDefault();
+  const img = e.currentTarget.querySelector('img');
+  showImage(e.currentTarget.href, img.dataset.caption);
 });
 
 window.addEventListener('hashchange', () => {
   const id = location.hash.slice(1);
   const match = museum.parts().find(p => p.id === id);
+  if (match || ['exhibit', 'collection', 'workshop'].includes(id)) void setViewMode('showcase');
   if (match) {
     void paintExhibit(match, { focusViewer: true });
     focusExhibit();
@@ -412,4 +520,9 @@ byId('nav-playground')?.addEventListener('click', (e) => {
 
 if (new URLSearchParams(location.search).get('mode') === 'playground' || location.hash === '#playground') {
   void setViewMode('playground');
+}
+
+// In-page navigation also works when a visitor came from the playground.
+for (const link of document.querySelectorAll('.masthead a[href^="#"]:not(#nav-playground)')) {
+  link.addEventListener('click', () => void setViewMode('showcase'));
 }

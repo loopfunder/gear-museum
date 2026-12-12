@@ -7,11 +7,12 @@ export const GEAR_SPECS = Object.freeze([
     title: 'High-Ratio Pinion 12T M4',
     shortLabel: '12T Pinion',
     teeth: 12,
+    profileShift: 0.35,
     moduleMm: 4,
     moduleM: 0.004,
     helixDeg: 0,
     meshPhaseOffset: 0,
-    rotatingNodes: ['k002_pinion_gear', 'k002_splined_collar'],
+    rotatingNodes: ['k002_pinion_gear'],
     extractNode: null,
     recenterOffset: null,
     thumb: './thumbs/k002.jpg',
@@ -22,13 +23,16 @@ export const GEAR_SPECS = Object.freeze([
     title: 'Steel Spur Pinion 16T M4',
     shortLabel: '16T Steel',
     teeth: 16,
+    profileShift: 0.085,
+    shaftRadius: 0.0089,
+    collarHeight: 0.0065,
     moduleMm: 4,
     moduleM: 0.004,
     helixDeg: 0,
     meshPhaseOffset: 0,
     rotatingNodes: ['k003_pinion_16t'],
     extractNode: 'k003_pinion_16t',
-    recenterOffset: [0.048, -0.0115, 0],
+    recenterOffset: [0.048, -0.010, 0],
     thumb: './thumbs/k003.jpg',
   },
   {
@@ -56,7 +60,7 @@ export const GEAR_SPECS = Object.freeze([
     moduleM: 0.004,
     helixDeg: 0,
     meshPhaseOffset: 0,
-    rotatingNodes: ['k001_spur_gear', 'k001_set_screw'],
+    rotatingNodes: ['k001_spur_gear'],
     extractNode: null,
     recenterOffset: null,
     thumb: './thumbs/k001.jpg',
@@ -71,7 +75,7 @@ export const GEAR_SPECS = Object.freeze([
     moduleM: 0.004,
     helixDeg: 20,
     meshPhaseOffset: 0,
-    rotatingNodes: ['k005_herringbone_gear', 'k005_hub_bolts'],
+    rotatingNodes: ['k005_herringbone_gear'],
     extractNode: null,
     recenterOffset: null,
     thumb: './thumbs/k005.jpg',
@@ -82,13 +86,16 @@ export const GEAR_SPECS = Object.freeze([
     title: 'Spoked Brass Bull Gear 32T M4',
     shortLabel: '32T Bull Gear',
     teeth: 32,
+    profileShift: -0.085,
+    shaftRadius: 0.0109,
+    collarHeight: 0.0065,
     moduleMm: 4,
     moduleM: 0.004,
     helixDeg: 0,
     meshPhaseOffset: Math.PI / 32,
     rotatingNodes: ['k003_bull_gear_32t'],
     extractNode: 'k003_bull_gear_32t',
-    recenterOffset: [-0.048, -0.0115, 0],
+    recenterOffset: [-0.048, -0.010, 0],
     thumb: './thumbs/k003.jpg',
   },
 ]);
@@ -119,6 +126,12 @@ export function pitchCenterDistance(specA, specB) {
   return pitchRadius(specA) + pitchRadius(specB);
 }
 
+// The builders define profile shift in multiples of normal module. The
+// outside radius includes the full tooth tip, including the shifted pinion.
+export function tipRadius(spec) {
+  return pitchRadius(spec) + (spec.moduleM || 0.004) * (1 + (spec.profileShift || 0));
+}
+
 // Compute child gear position and exact half-tooth meshing initial angle around parent gear.
 // Polar angle phiDeg is measured counter-clockwise from +X when viewed from +Y:
 //   x = parent.x + d * cos(phi)
@@ -126,7 +139,17 @@ export function pitchCenterDistance(specA, specB) {
 export function computeMeshedPlacement(parentNode, childSpec, angleDeg = 0) {
   const phi = ((Number(angleDeg) || 0) * Math.PI) / 180;
   const parentSpec = parentNode.spec || parentNode;
-  const dist = pitchCenterDistance(parentSpec, childSpec);
+  const nominal = pitchCenterDistance(parentSpec, childSpec);
+  const shift = (parentSpec.profileShift || 0) + (childSpec.profileShift || 0);
+  // Equal and opposite shifts on the original 16/32 pair cancel. Leave
+  // clearance at the tips when the 12T pinion runs with an unshifted gear.
+  const comparison = parentSpec.helixDeg !== childSpec.helixDeg;
+  const mirrorZ = Boolean(!comparison && childSpec.helixDeg && !parentNode.mirrorZ);
+  // A spur and a helix cannot share a contact line on parallel shafts.
+  // Keep both available for side-by-side ratio studies with a visible gap.
+  const dist = comparison
+    ? tipRadius(parentSpec) + tipRadius(childSpec) + 0.002
+    : nominal + Math.max(0, shift) * (childSpec.moduleM || 0.004);
   const x = (Number(parentNode.x) || 0) + dist * Math.cos(phi);
   const z = (Number(parentNode.z) || 0) - dist * Math.sin(phi);
 
@@ -151,6 +174,8 @@ export function computeMeshedPlacement(parentNode, childSpec, angleDeg = 0) {
     x: Number(x.toFixed(6)),
     z: Number(z.toFixed(6)),
     distance: dist,
+    comparison,
+    mirrorZ,
     angleDeg: ((Number(angleDeg) || 0) % 360 + 360) % 360,
     initialAngle,
     speedRatio,
@@ -169,12 +194,12 @@ export function gearAngleAtTime(node, rootRpm, elapsedSec) {
 }
 
 // Check if a candidate center (x, z) with radius r overlaps any existing gear other than its parent
-export function hasGearCollision(x, z, r, existingNodes, parentNodeId = null, tolerance = 0.0025) {
+export function hasGearCollision(x, z, r, existingNodes, parentNodeId = null, clearance = 0.001) {
   for (const node of existingNodes || []) {
     if (!node || (parentNodeId !== null && node.id === parentNodeId)) continue;
-    const otherR = pitchRadius(node.spec || node);
+    const otherR = tipRadius(node.spec || node);
     const dist = Math.hypot(x - node.x, z - node.z);
-    if (dist < r + otherR - tolerance) return true;
+    if (dist < r + otherR + clearance) return true;
   }
   return false;
 }
@@ -244,6 +269,8 @@ export function buildTrainLayout(entries, rootOffset = { x: 0, z: 0 }) {
         angleDeg: placed.angleDeg,
         initialAngle: placed.initialAngle,
         speedRatio: placed.speedRatio,
+        mirrorZ: placed.mirrorZ,
+        comparison: placed.comparison,
       });
     }
   }

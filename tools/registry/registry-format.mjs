@@ -1,6 +1,7 @@
 // Shared registry index builder for gear-museum. Resolves makers from desk/credits.json or piece metadata (never git history).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { round, sceneBounds, sha256 } from '../remix/lib.mjs';
 
 const CATALOG = 'parts';
 const PROBE_FILE = 'part.gltf';
@@ -32,35 +33,38 @@ function makerFromMeta(meta) {
 }
 
 function summarizeGltf(gltfPath) {
-  try {
-    const doc = JSON.parse(readFileSync(gltfPath, 'utf8'));
-    const accessors = Array.isArray(doc.accessors) ? doc.accessors : [];
-    const meshes = Array.isArray(doc.meshes) ? doc.meshes : [];
-    let vertices = 0;
-    let triangles = 0;
-    for (const m of meshes) {
-      for (const p of m.primitives ?? []) {
-        const pos = p.attributes?.POSITION;
-        if (Number.isInteger(pos) && accessors[pos]) {
-          vertices += Number(accessors[pos].count || 0);
-        }
-        const idx = p.indices;
-        if (Number.isInteger(idx) && accessors[idx]) {
-          triangles += Math.floor(Number(accessors[idx].count || 0) / 3);
-        } else if (Number.isInteger(pos) && accessors[pos]) {
-          triangles += Math.floor(Number(accessors[pos].count || 0) / 3);
-        }
+  const source = readFileSync(gltfPath);
+  const doc = JSON.parse(source);
+  const { accessors = [], animations = [], materials = [] } = doc;
+  // Walk the active scene. Bolts and other linked meshes contribute once per instance.
+  let vertices = 0;
+  let triangles = 0;
+  function visit(id) {
+    const node = doc.nodes[id];
+    if (node.mesh != null) {
+      for (const p of doc.meshes[node.mesh].primitives) {
+        const pos = accessors[p.attributes.POSITION];
+        vertices += pos.count;
+        triangles += Math.floor((accessors[p.indices] ?? pos).count / 3);
       }
     }
-    return {
-      vertices,
-      triangles,
-      materials: Array.isArray(doc.materials) ? doc.materials.length : 0,
-      animations: Array.isArray(doc.animations) ? doc.animations.length : 0,
-    };
-  } catch {
-    return null;
+    for (const child of node.children ?? []) visit(child);
   }
+  for (const id of doc.scenes[doc.scene ?? 0].nodes) visit(id);
+  const duration = Math.max(0, ...animations.flatMap(({ samplers }) =>
+    samplers.map(({ input }) => {
+      const times = accessors[input];
+      return (times.max?.[0] ?? 0) - (times.min?.[0] ?? 0);
+    })));
+  return {
+    vertices,
+    triangles,
+    materials: materials.length,
+    animations: animations.length,
+    duration_s: round(duration, 3),
+    bounds: { extent: sceneBounds(doc).size.map(m => round(m, 6)) },
+    sha256: sha256(source),
+  };
 }
 
 export function buildIndexData(root, { local = false } = {}) {
@@ -85,6 +89,9 @@ export function buildIndexData(root, { local = false } = {}) {
     const builder = !built ? null : (creditsById.get(id) ?? (local ? null : makerFromMeta(meta)));
     const geometry = built ? summarizeGltf(join(root, probeRel)) : null;
     const thumbRel = existsSync(join(root, 'thumbs', `${id}.jpg`)) ? `thumbs/${id}.jpg` : null;
+    const contact = ['jpg', 'png']
+      .map(ext => `renders/contact-${id}.${ext}`)
+      .find(path => existsSync(join(root, path))) ?? null;
     const entry = {
       id,
       item_id: id,
@@ -93,6 +100,7 @@ export function buildIndexData(root, { local = false } = {}) {
       built,
       builder,
       preview: thumbRel,
+      contact,
       geometry,
       part: meta,
     };

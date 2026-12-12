@@ -2,6 +2,10 @@
 
 A precision collection of parametric 3D mechanical parts and involute gear assemblies, built one reproducible Blender 5.3.0 bundle at a time. Every part is authored as deterministic `bmesh` Python (`build.py`) paired with a self-contained glTF 2.0 export (`part.gltf`) and metadata (`part.json`), verified by isolated Tier-1 sandbox checks and headless Blender rebuild parity.
 
+[**Reading the mechanism**](docs/CRAFT.md) shows three ways to make a mechanical assembly easier to inspect.
+
+[**The inspection bench**](docs/SCENE.md) · 19 models in one scene, with maker credits and original files.
+
 ## Visit the museum
 
 Open the static site to inspect the full 30-slot mechanical kit (`k001`–`k030`). Select any built part to orbit its 3D assembly, toggle kinematic animation, inspect its 4-view Cycles contact sheet, open it in AR Quick Look on iPhone, or download `.glb`, `.gltf`, `.usdz`, `build.py`, and `part.json`. A fragment such as `#k007` opens a specific exhibit directly. The open-slot list shows the tier, summary, and estimated minutes for each open slot.
@@ -28,7 +32,7 @@ Code, tooling, and documentation use Apache 2.0 (`LICENSE`). Contributions in `p
 
 ## Checks and publishing
 
-Run `npm test` with Node 22 (`>=22`). No npm dependencies need installing. The `desk-check` workflow runs the Tier-1 sandbox check (`tools/desk-check/sandbox-entry.mjs`, including `ast-check.py`, glTF schema, grounding, triangle budgets, and SHA-256 material texture verification) inside an offline read-only container on the 3-file bundle (`build.py <= 64 KiB`, total `<= 8 MiB`). The rebuild worker re-executes `build.py` in isolated Blender 5.3.0 (`tools/build_part.py` + `tools/desk-check/rebuild-compare.py`) to confirm exact `0.000000m` geometry, normal, UV, material, and animation parity with zero floating islands or inverted normals.
+Run `npm test` with Node 22 (`>=22`). No npm dependencies need installing. The `desk-check` workflow runs the Tier-1 sandbox check (`tools/desk-check/sandbox-entry.mjs`, including `ast-check.py`, glTF schema, grounding, triangle budgets, and SHA-256 material texture verification) inside an offline read-only container on the 3-file bundle (`build.py <= 64 KiB`, total `<= 8 MiB`). The rebuild worker re-executes `build.py` in isolated Blender 5.3.0 (`tools/build_part.py` + `tools/desk-check/rebuild-compare.py`) to check matching vertex and triangle counts, geometry, normals, UVs, materials and animation against the [rebuild tolerances](docs/QUALITY.md). Keep the assembly connected and surface normals facing outward.
 
 For the repository owner, set Pages source to GitHub Actions, keep default workflow permissions read-only, and require the `desk-check` status on `main`. Require an up-to-date branch before merging, including merges made by the desk App, so checks cover the current base commit. Block force pushes and branch deletion, and grant the desk App the branch-creation bypass required for its `desk/` branches. The Pages deploy job skips private repositories, and `.github/workflows/release.yml` packages deterministic release archives with `catalog.json`, `CREDITS.txt`, `use.txt`, licences, and `.gltf`/`.glb`/`.usdz` assets.
 

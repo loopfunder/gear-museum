@@ -23,6 +23,13 @@ export const BENCH_LAYOUT = Object.freeze({
   k008: [-0.03, -0.18, 0.0],
   k012: [0.13, -0.18, 12.0],
   k013: [0.30, -0.18, -12.0],
+
+  // The 320 mm display at k015 needs the full depth of the two rear rows.
+  k015: [0.31, 0.43, 0],
+  k017: [-0.325, 0.35, 0],
+  k021: [-0.103, 0.357, 5],
+  k026: [-0.30, 0.48, -7],
+  k030: [-0.08, 0.52, 5],
 });
 
 export function pieceUrl(itemId) {
@@ -44,14 +51,14 @@ export function placeGear(piece, index = 0) {
     };
   }
 
-  // Deterministic non-overlapping rows behind the opening 14 bench slots for k015+
+  // Keep unassigned exhibits behind the two curated rear rows.
   const numMatch = /^k(\d{3})$/.exec(id);
   const overflowIdx = numMatch ? Math.max(0, Number(numMatch[1]) - 15) : Math.max(0, index - 14);
   const cols = 5;
   const col = overflowIdx % cols;
   const row = Math.floor(overflowIdx / cols);
   const bx = -0.32 + col * 0.16;
-  const by = 0.35 + row * 0.18;
+  const by = 0.73 + row * 0.18;
   return {
     position: [bx, 0, -by],
     rotationY: 0,
@@ -130,7 +137,9 @@ export function createBenchViewer({ container, onPick, onAnimationState, mountVi
         look: 'studio',
         ground: { kind: 'studio' },
         camera: { azimuth: 8, elevation: 30, fov: 38 },
-        placeholder: 'footprint',
+        // The shared studio viewer defaults to 18, fewer than this bench holds.
+        maxLoaded: resolved.pieces.length,
+        placeholder: 'none',
         animate: true,
         animControl: false,
         onAnimationState: (state) => {
@@ -195,14 +204,16 @@ export function createBenchViewer({ container, onPick, onAnimationState, mountVi
 
     resetOverview() {
       pendingFocusId = null;
-      if (typeof handle?.frame === 'function') {
-        handle.frame();
-        return;
-      }
+      // V1's keyboard reset restores the curated camera. frame() uses a generic angle.
       const root = container?.querySelector?.('.hbv-root');
-      if (root && typeof KeyboardEvent === 'function') {
-        root.dispatchEvent(new KeyboardEvent('keydown', { key: '0', bubbles: true }));
+      const Key = root?.ownerDocument?.defaultView?.KeyboardEvent;
+      if (Key) {
+        root.dispatchEvent(new Key('keydown', { key: 'Escape' }));
+        const reset = new Key('keydown', { key: '0', cancelable: true });
+        root.dispatchEvent(reset);
+        if (reset.defaultPrevented) return;
       }
+      handle?.frame?.();
     },
 
     isMounted() {

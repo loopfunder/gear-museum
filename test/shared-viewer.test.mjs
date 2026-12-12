@@ -35,10 +35,10 @@ test('gear-museum loads the shared Loopfunder viewer at true scale with zero thi
 });
 
 test('placeGear preserves the curated workbench arrangement at true scale (metres) with non-overlapping positions', () => {
-  assert.equal(Object.keys(BENCH_LAYOUT).length, 14);
+  assert.equal(Object.keys(BENCH_LAYOUT).length, 19);
 
   const placements = [];
-  for (let i = 1; i <= 18; i++) {
+  for (let i = 1; i <= 30; i++) {
     const id = `k${String(i).padStart(3, '0')}`;
     const p = placeGear({ item_id: id }, i - 1);
     assert.equal(p.scale, 1);
@@ -131,7 +131,8 @@ test('createBenchViewer mounts with animate:true, supports play/pause/toggleMoti
   assert.equal(mounts[0].look, 'studio');
   assert.equal(mounts[0].animate, true);
   assert.equal(mounts[0].animControl, false);
-  assert.equal(mounts[0].placeholder, 'footprint');
+  assert.equal(mounts[0].maxLoaded, liveCatalog.pieces.length);
+  assert.equal(mounts[0].placeholder, 'none');
   assert.deepEqual(mounts[0].ground, { kind: 'studio' });
   assert.deepEqual(focused, ['k007']);
 
@@ -169,4 +170,27 @@ test('Pages workflow publishes desk/items so part specs load without 404s', () =
     assert.equal(doc.item_id, item.id);
     assert.ok(doc.spec?.specs && Object.keys(doc.spec.specs).length > 0, `${item.id} should have spec.specs`);
   }
+});
+
+test('overview dismisses the credit and restores the authored workbench camera', async () => {
+  const root = new EventTarget();
+  class Key extends Event {
+    constructor(type, init) {
+      super(type, init);
+      this.key = init.key;
+    }
+  }
+  root.ownerDocument = { defaultView: { KeyboardEvent: Key } };
+  const keys = [];
+  root.addEventListener('keydown', event => {
+    keys.push(event.key);
+    if (event.key === '0') event.preventDefault();
+  });
+  const bench = createBenchViewer({
+    container: { querySelector: selector => selector === '.hbv-root' ? root : null },
+    mountViewer: async () => ({ frame: () => assert.fail('already reset') }),
+  });
+  await bench.mountCatalog(indexData);
+  bench.resetOverview();
+  assert.deepEqual(keys, ['Escape', '0']);
 });

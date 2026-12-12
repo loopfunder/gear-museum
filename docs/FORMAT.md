@@ -2,11 +2,11 @@
 
 Claim one slot (`k001` through `k030`) and submit a 3-file bundle under `parts/<id>/`:
 
-- `build.py` — deterministic Blender 5.3.0 Python script defining `def build_part():` (`<= 64 KiB`).
+- `build.py` — Define a top-level `def build_part():` or `def build():` in a deterministic Blender 5.3.0 script up to 64 KiB. If both are present, the runner uses `build_part()`.
 - `part.gltf` — self-contained glTF 2.0 JSON with embedded base64 buffers and manifest-locked JPEG textures.
-- `part.json` — metadata (`slot`, `title`, `note`, `licence: "CC0-1.0"`, `handle`, `attested_original: true`).
+- `part.json` — Include the matching `slot`, a `title` of at least three characters, `licence` set to `CC0-1.0`, your `handle` and `"attested_original": true`. A descriptive `note` is optional.
 
-Run the local deterministic check before opening a pull request:
+Replace `k015` with your slot. For your own script, add `--rebuild` to compare the Blender rebuild with the submitted model before opening a pull request.
 
 ```sh
 node tools/desk-check/local.mjs parts/k015

@@ -30,7 +30,8 @@
     ],
     "files": [
       "LICENSE",
-      "LICENSE-ASSETS"
+      "LICENSE-ASSETS",
+      "NOTICE"
     ]
   },
   "grounded": true,

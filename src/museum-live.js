@@ -88,8 +88,12 @@ export class Museum {
     return (this.index?.items ?? []).filter(p => p.built === true && !this.withdrawn.has(p.id));
   }
 
-  openSlots() {
-    return this.index?.open_slots ?? [];
+  openSlots(fallback = []) {
+    // A published empty list means the collection is complete. Only use the
+    // commissioning list when the registry omitted the open_slots field.
+    const built = new Set(this.parts().map(p => p.id));
+    return (this.index?.open_slots ?? [...fallback])
+      .filter(row => !built.has(row.id) && !this.board?.merged.has(row.id));
   }
 
   event(id) {
@@ -158,6 +162,7 @@ export function readBoard(page) {
   return {
     tickets: new Set(items.map(r => r.item_id)),
     open: items.filter(r => r.state === 'open').length,
+    openIds: new Set(items.filter(r => r.state === 'open').map(r => r.item_id)),
     merged: new Set(items.filter(r => r.state === 'merged').map(r => r.item_id)),
   };
 }
@@ -169,8 +174,9 @@ export function isFounding(id, board) {
 export function countLine(parts, board) {
   const word = n => n === 1 ? 'part' : 'parts';
   if (!board) return `${parts.length} ${word(parts.length)} built`;
-  const founding = parts.filter(p => isFounding(p.id, board)).length;
-  const contributors = board.merged.size;
-  const built = founding + contributors;
-  return `${built} ${word(built)} built · ${board.open} open of ${board.tickets.size} slots`;
+  // Published exhibits stay visible while the desk board catches up.
+  const ids = new Set([...board.tickets, ...parts.map(p => p.id)]);
+  const awaitingBoard = parts.filter(p => board.openIds?.has(p.id)).length;
+  const open = Math.max(0, board.open - awaitingBoard);
+  return `${parts.length} ${word(parts.length)} built · ${open} open of ${ids.size} slots`;
 }
