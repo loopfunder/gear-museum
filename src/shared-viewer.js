@@ -204,14 +204,16 @@ export function createBenchViewer({ container, onPick, onAnimationState, mountVi
 
     resetOverview() {
       pendingFocusId = null;
-      if (typeof handle?.frame === 'function') {
-        handle.frame();
-        return;
-      }
+      // V1's keyboard reset restores the curated camera. frame() uses a generic angle.
       const root = container?.querySelector?.('.hbv-root');
-      if (root && typeof KeyboardEvent === 'function') {
-        root.dispatchEvent(new KeyboardEvent('keydown', { key: '0', bubbles: true }));
+      const Key = root?.ownerDocument?.defaultView?.KeyboardEvent;
+      if (Key) {
+        root.dispatchEvent(new Key('keydown', { key: 'Escape' }));
+        const reset = new Key('keydown', { key: '0', cancelable: true });
+        root.dispatchEvent(reset);
+        if (reset.defaultPrevented) return;
       }
+      handle?.frame?.();
     },
 
     isMounted() {

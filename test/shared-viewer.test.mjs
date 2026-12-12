@@ -171,3 +171,26 @@ test('Pages workflow publishes desk/items so part specs load without 404s', () =
     assert.ok(doc.spec?.specs && Object.keys(doc.spec.specs).length > 0, `${item.id} should have spec.specs`);
   }
 });
+
+test('overview dismisses the credit and restores the authored workbench camera', async () => {
+  const root = new EventTarget();
+  class Key extends Event {
+    constructor(type, init) {
+      super(type, init);
+      this.key = init.key;
+    }
+  }
+  root.ownerDocument = { defaultView: { KeyboardEvent: Key } };
+  const keys = [];
+  root.addEventListener('keydown', event => {
+    keys.push(event.key);
+    if (event.key === '0') event.preventDefault();
+  });
+  const bench = createBenchViewer({
+    container: { querySelector: selector => selector === '.hbv-root' ? root : null },
+    mountViewer: async () => ({ frame: () => assert.fail('already reset') }),
+  });
+  await bench.mountCatalog(indexData);
+  bench.resetOverview();
+  assert.deepEqual(keys, ['Escape', '0']);
+});
