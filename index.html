@@ -16,20 +16,23 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/style.css">
   <script type="module" src="./src/main.js"></script>
+  <link rel="stylesheet" href="./src/studio/theme.css">
 </head>
 <body>
   <a class="skip" href="#museum">Skip to museum</a>
-  <header class="masthead shell">
-    <a class="brand" href="./"><img src="./src/seal.svg" alt="" width="32" height="32">Gear Museum</a>
-    <nav aria-label="Museum">
-      <a href="#exhibit">3D Bench</a>
-      <a href="#playground" id="nav-playground">Gear Playground</a>
-      <a href="#collection">Catalogue</a>
-      <a href="#workshop">Open slots</a>
-      <a href="./parts/index.json">parts/index.json</a>
-      <a href="https://loopfunder.com/help-build/gear-museum">Help build ↗</a>
-    </nav>
-  </header>
+  <nav class="lf-nav" aria-label="Loopfunder">
+  <div class="lf-inner">
+    <a class="lf-brand" href="https://loopfunder.com/"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+  <rect width="44" height="44" rx="13" fill="#114a3b"/>
+  <g transform="rotate(-29 22 22)" stroke="#f9f7ef" stroke-width="3.5" stroke-linecap="round">
+    <path d="M22 22c-3-5-5-8-9-8a8 8 0 0 0 0 16c4.5 0 6.3-3.7 9-8s5-8 9-8a8 8 0 0 1 0 16c-2.4 0-4.3-1.1-5.8-3.2"/>
+    <circle cx="31" cy="22" r="2.4" stroke="none" fill="#ffd56b"/>
+  </g>
+</svg>Loopfunder</a>
+    <a class="lf-browse" href="https://loopfunder.com/help-build">All projects</a>
+    <a class="lf-board" href="https://loopfunder.com/help-build/gear-museum">Project board <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+  </div>
+</nav>
 
   <main id="museum" tabindex="-1" class="shell">
     <div class="mode-tabs" role="tablist" aria-label="Museum view mode">
@@ -48,9 +51,14 @@
     <div id="showcase-view" role="tabpanel" aria-labelledby="tab-showcase">
     <section class="intro" aria-labelledby="museum-name">
       <div>
-        <p class="kicker">Mechanical collection · CC0-1.0 parts · Apache-2.0 code</p>
+        <p class="kicker">CC0-1.0 parts · Apache-2.0 code</p>
         <h1 id="museum-name">Gear <em>Museum</em></h1>
         <p class="lede">Follow a rack, a lead screw or a three-stage reduction through a full cycle. Pick a model to inspect it from four angles, orbit it in 3D or open its Blender source.</p>
+        <div class="bench-links">
+          <a href="#exhibit">Inspect in 3D ↓</a>
+          <a href="#collection">Catalogue</a>
+          <a href="#workshop">Open slots</a>
+        </div>
       </div>
       <figure class="hero-frame">
         <a id="hero-zoom" aria-haspopup="dialog" href="./shots/world.jpg" aria-label="Enlarge the workbench render">
@@ -60,7 +68,7 @@
           </picture>
         </a>
         <figcaption>
-          <span><strong>The inspection bench</strong> · Enlarge the scene</span>
+          <a class="lf-credit" href="https://github.com/loopfunder/gear-museum/blob/9053fc9fa111c225a024825389161e6f714119b8/docs/SCENE.md">The inspection bench <span>Scene credits ↗</span></a>
           <span id="count-line" role="status">Loading desk counts…</span>
         </figcaption>
       </figure>
@@ -178,6 +186,17 @@
       <a href="./LICENSE">Code · Apache 2.0</a>
       <a href="./use.txt">use.txt</a>
       <a href="https://github.com/loopfunder/gear-museum">Source ↗</a>
+    </nav>
+  </footer>
+<footer class="masthead shell">
+    <a class="brand" href="./"><img src="./src/seal.svg" alt="" width="32" height="32">Gear Museum</a>
+    <nav aria-label="Museum">
+      <a href="#exhibit">3D Bench</a>
+      <a href="#playground" id="nav-playground">Gear Playground</a>
+      <a href="#collection">Catalogue</a>
+      <a href="#workshop">Open slots</a>
+      <a href="./parts/index.json">parts/index.json</a>
+      <a href="https://loopfunder.com/help-build/gear-museum">Help build ↗</a>
     </nav>
   </footer>
 </body>
