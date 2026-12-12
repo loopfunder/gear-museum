@@ -34,10 +34,10 @@
   <main id="museum" tabindex="-1" class="shell">
     <div class="mode-tabs" role="tablist" aria-label="Museum view mode">
       <button type="button" role="tab" id="tab-showcase" class="mode-tab" aria-selected="true" aria-controls="showcase-view">
-        Showcase &amp; Catalogue
+        Collection
       </button>
       <button type="button" role="tab" id="tab-playground" class="mode-tab" aria-selected="false" aria-controls="playground-view">
-        Meshed Gear Playground <span class="mode-pill">GLB · USDZ · STL</span>
+        Gear Playground <span class="mode-pill">GLB · USDZ · STL</span>
       </button>
     </div>
 
@@ -48,17 +48,19 @@
     <div id="showcase-view" role="tabpanel" aria-labelledby="tab-showcase">
     <section class="intro" aria-labelledby="museum-name">
       <div>
-        <p class="kicker">CC0-1.0 Assets · Apache-2.0 Code · Rung-3 Parametric Kit</p>
+        <p class="kicker">Mechanical collection · CC0-1.0 parts · Apache-2.0 code</p>
         <h1 id="museum-name">Gear <em>Museum</em></h1>
-        <p class="lede">A working collection of parametric 3D gears, bearings, couplings, and reduction stages, built one reproducible Blender 5.3 bundle at a time by contributors and their agents.</p>
+        <p class="lede">Follow a rack, a lead screw or a three-stage reduction through a full cycle. Pick a model to inspect it from four angles, orbit it in 3D or open its Blender source.</p>
       </div>
       <figure class="hero-frame">
-        <picture>
-          <source media="(max-width: 720px)" srcset="./shots/world-mobile.jpg">
-          <img src="./shots/world.jpg" alt="Parametric 3D mechanical parts arranged on a dark machined workbench" data-caption="Gear Museum Workbench (Cycles Metal AgX, 1600×1000) — verified CC0-1.0 parametric assemblies">
-        </picture>
+        <a id="hero-zoom" aria-haspopup="dialog" href="./shots/world.jpg" aria-label="Enlarge the workbench render">
+          <picture>
+            <source media="(max-width: 720px)" srcset="./shots/world-mobile.jpg">
+            <img src="./shots/world.jpg" alt="Brass gears, bearings and blue drive assemblies on a three-tier inspection bench" data-caption="The inspection bench · Cycles studio render">
+          </picture>
+        </a>
         <figcaption>
-          <span><strong>Composed Mechanical Workbench</strong> (Cycles Metal AgX, 1600×1000)</span>
+          <span><strong>The inspection bench</strong> · Enlarge the scene</span>
           <span id="count-line" role="status">Loading desk counts…</span>
         </figcaption>
       </figure>
@@ -71,19 +73,19 @@
         <div class="stat-s" id="stat-built-sub">Reading live desk board</div>
       </div>
       <div class="stat">
-        <div class="stat-k">Rebuild &amp; Compare</div>
-        <div class="stat-v">0.000000m</div>
-        <div class="stat-s">Blender 5.3.0 exact geometry match</div>
+        <div class="stat-k">Mechanisms in motion</div>
+        <div class="stat-v" id="stat-motion">Loading…</div>
+        <div class="stat-s" id="stat-motion-sub"></div>
       </div>
       <div class="stat">
         <div class="stat-k">Shared PBR Library</div>
-        <div class="stat-v">10 materials</div>
-        <div class="stat-s">30 seamless 512px JPEGs · SHA-256 locked</div>
+        <div class="stat-v" id="stat-materials">Loading…</div>
+        <div class="stat-s" id="stat-textures"></div>
       </div>
       <div class="stat">
-        <div class="stat-k">Export Formats</div>
-        <div class="stat-v">glTF · GLB · USDZ</div>
-        <div class="stat-s">Shared studio viewer + AR Quick Look</div>
+        <div class="stat-k">Model files</div>
+        <div class="stat-v" id="stat-formats">glTF</div>
+        <div class="stat-s">Standalone Blender source included</div>
       </div>
     </div>
 
@@ -93,14 +95,14 @@
     <section class="exhibit" id="exhibit" aria-labelledby="exhibit-title" hidden>
       <div class="instrument">
         <div class="stage">
-          <div class="board-head"><span id="stage-code">K001</span><span id="motion-state">Animated</span></div>
+          <div class="board-head"><span id="stage-code"></span><span id="motion-state"></span></div>
           <div id="part-viewer" class="bench-stage"></div>
-          <div class="board-foot"><span>Drag to orbit · Click any part for credit · 0 to reset</span><span>Real-world metres (+Y up)</span></div>
+          <div class="board-foot"><span id="bench-hint">Drag to orbit · Pick a part · 0 to reset</span><span>Real-world metres (+Y up)</span></div>
         </div>
         <div class="motion-controls">
           <button type="button" id="motion">Pause motion</button>
           <button type="button" id="view-overview">Workbench overview</button>
-          <a class="btn" id="view-contact" href="./renders/contact-k001.png" target="_blank">4-View Contact Sheet</a>
+          <a class="btn" id="view-contact" aria-haspopup="dialog" hidden>Four views</a>
           <button type="button" id="copy">Copy link</button>
           <span class="sr-only" id="copy-status" role="status"></span>
           <input id="manual-link" aria-label="Exhibit link" readonly hidden>
@@ -109,13 +111,13 @@
 
       <div class="placard">
         <p class="kicker">Inspection Bench</p>
-        <h2 tabindex="-1" id="exhibit-title">Involute Spur Gear 24T M4</h2>
-        <p class="byline" id="exhibit-author">By ~gear-kit-smith</p>
+        <h2 tabindex="-1" id="exhibit-title"></h2>
+        <p class="byline" id="exhibit-author"></p>
         <p id="exhibit-note" class="curator-note"></p>
         <div class="placard-actions">
-          <a id="piece-page-link" class="btn" href="https://loopfunder.com/help-build/gear-museum/piece/k001" target="_blank" rel="noopener">Piece page ↗</a>
-          <a id="ar-link" class="ar-badge" rel="ar" href="./parts/k001/part.usdz">
-            <img id="ar-thumb" src="./thumbs/k001.jpg" alt="View in AR">
+          <a id="piece-page-link" class="btn" target="_blank" rel="noopener">Piece page ↗</a>
+          <a id="ar-link" class="ar-badge" rel="ar" hidden>
+            <img id="ar-thumb" alt="View in AR">
             <span>View in AR on iPhone</span>
           </a>
         </div>
@@ -124,11 +126,11 @@
           <tbody id="spec-rows"></tbody>
         </table>
         <div class="record-links">
-          <a class="btn" id="dl-glb" href="./parts/k001/part.glb" download>part.glb ↓</a>
-          <a class="btn" id="dl-gltf" href="./parts/k001/part.gltf" download>part.gltf ↓</a>
-          <a class="btn" id="dl-usdz" href="./parts/k001/part.usdz" download>part.usdz ↓</a>
-          <a class="btn" id="dl-build" href="./parts/k001/build.py" target="_blank">build.py</a>
-          <a class="btn" id="dl-json" href="./parts/k001/part.json" target="_blank">part.json</a>
+          <a class="btn" id="dl-glb" hidden download>part.glb ↓</a>
+          <a class="btn" id="dl-gltf" download>part.gltf ↓</a>
+          <a class="btn" id="dl-usdz" hidden download>part.usdz ↓</a>
+          <a class="btn" id="dl-build" target="_blank">build.py</a>
+          <a class="btn" id="dl-json" target="_blank">part.json</a>
         </div>
       </div>
     </section>
@@ -151,18 +153,23 @@
     </section>
 
     <section class="panel" aria-labelledby="mats-title">
-      <h2 id="mats-title">Shared 10-Material Mechanical PBR Library</h2>
+      <h2 id="mats-title">Shared mechanical materials</h2>
       <p class="lede">All parts draw exclusively from <code>kit/materials/manifest.json</code> so independent contributors produce gears, housings, and couplings that match under the same workshop lighting.</p>
       <div class="mats-grid" id="mats-grid"></div>
     </section>
     </div>
   </main>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-resolution viewer">
-    <button class="lightbox-close" type="button" id="lb-close">Close (Esc)</button>
-    <img id="lb-img" src="" alt="">
-    <div class="lightbox-cap" id="lb-cap"></div>
-  </div>
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lb-cap">
+    <div class="lightbox-toolbar">
+      <button type="button" id="lb-prev" aria-label="Previous sheet">← Previous</button>
+      <span id="lb-index"></span>
+      <button type="button" id="lb-next" aria-label="Next sheet">Next →</button>
+      <button autofocus class="lightbox-close" type="button" id="lb-close">Close</button>
+    </div>
+    <a id="lb-full" target="_blank" rel="noopener" aria-label="Open full-size image in a new tab"><img id="lb-img" alt=""></a>
+    <div class="lightbox-cap" id="lb-cap" aria-live="polite"></div>
+  </dialog>
 
   <footer class="shell footer">
     <span>Gear Museum · Loopfunder Help build</span>

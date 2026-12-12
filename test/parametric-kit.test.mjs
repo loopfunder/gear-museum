@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { BENCH_LAYOUT } from '../src/shared-viewer.js';
+import { partFormats } from '../src/viewer.js';
 import { buildIndexData } from '../tools/registry/registry-format.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -121,19 +123,30 @@ test('licensing files exist and public copy contains zero banned vendor, AI, or 
   }
 });
 
-test('all rendered JPEG thumbs, PNG contact sheets, and world shots have valid image headers', () => {
-  for (let i = 1; i <= 14; i++) {
-    const id = `k${String(i).padStart(3, '0')}`;
-    const jpgPath = join(ROOT, 'thumbs', `${id}.jpg`);
-    const pngPath = join(ROOT, 'renders', `contact-${id}.png`);
-    assert.ok(existsSync(jpgPath), `missing ${jpgPath}`);
-    const jpg = readFileSync(jpgPath);
-    assert.equal(jpg[0], 0xff, `${jpgPath} missing JPEG SOI`);
-    assert.equal(jpg[1], 0xd8, `${jpgPath} missing JPEG SOI`);
-    assert.ok(existsSync(pngPath), `missing ${pngPath}`);
-    const png = readFileSync(pngPath);
-    assert.equal(png.subarray(0, 4).toString('hex'), '89504e47', `${pngPath} invalid PNG header`);
+test('curated exhibits publish a thumbnail and a matching four-view sheet', () => {
+  const index = buildIndexData(ROOT);
+  const covers = new Set();
+  for (const part of index.items.filter(p => p.built)) {
+    if (!BENCH_LAYOUT[part.id] && !part.contact) continue;
+    assert.ok(part.preview && part.contact, `missing media for ${part.id}`);
+    const formats = partFormats(part.id, part);
+    for (const [key, rel] of [['thumb', part.preview], ['contact', part.contact]]) {
+      assert.equal(formats[key].split('?')[0], './' + rel);
+      const file = readFileSync(join(ROOT, rel));
+      assert.ok(file.length > 10000, `${rel} thumbnail missing or truncated`);
+      if (rel.endsWith('.png')) assert.equal(file.readUInt32BE(), 0x89504e47);
+      else {
+        assert.equal(file.readUInt16BE(), 0xffd8, `${rel} missing JPEG SOI`);
+        assert.equal(file.readUInt16BE(file.length - 2), 0xffd9, `${rel} missing JPEG EOI`);
+      }
+    }
+    assert.ok(!covers.has(part.contact));
+    covers.add(part.contact);
+    assert.ok(part.geometry.bounds.extent.every(m => m > 0));
+    assert.match(part.geometry.sha256, /^[0-9a-f]{64}$/);
+    if (part.geometry.animations) assert.ok(part.geometry.duration_s > 0);
   }
+  assert.ok(covers.size >= Object.keys(BENCH_LAYOUT).length);
   for (const shot of ['world.jpg', 'world-mobile.jpg', 'cover.jpg', 'cover-small.jpg']) {
     const p = join(ROOT, 'shots', shot);
     assert.ok(existsSync(p), `missing ${p}`);

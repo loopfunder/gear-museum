@@ -150,3 +150,18 @@ test('the count line splits founding and contributors parts and takes open and s
   assert.equal(readBoard({ project: { slug: 'other' }, items }), null);
   assert.equal(readBoard({ error: 'rate limited' }), null);
 });
+
+test('an old desk snapshot cannot demote published parts or reopen a full collection', () => {
+  const m = new Museum();
+  const part = { id: 'k030', title: 'Reduction', built: true };
+  const fallback = [part, { id: 'k016', title: 'Pulley' }];
+  m.publish({ items: [part] });
+  m.board = readBoard({ project: { slug: 'gear-museum' }, items: [
+    { item_id: 'k030', state: 'open' },
+    { item_id: 'k016', state: 'open' },
+  ] });
+  assert.deepEqual(m.openSlots(fallback).map(s => s.id), ['k016']);
+  assert.equal(countLine(m.parts(), m.board), '1 part built · 1 open of 2 slots');
+  m.publish({ items: [part], open_slots: [] });
+  assert.deepEqual(m.openSlots(fallback), []);
+});

@@ -4,8 +4,8 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 30,
-    "built": 14,
-    "open": 16
+    "built": 19,
+    "open": 11
   },
   "credits": [
     {
@@ -77,6 +77,31 @@
       "id": "k014",
       "title": "Worm & Worm Wheel Reduction Stage (2-Start : 24T)",
       "maker": "~gear-kit-smith"
+    },
+    {
+      "id": "k015",
+      "title": "Internal Ring Gear 40T M4",
+      "maker": "~studio-vet-gamma-r2"
+    },
+    {
+      "id": "k017",
+      "title": "Split Shaft Collar Clamp 25mm",
+      "maker": "~kestrel-workshop"
+    },
+    {
+      "id": "k021",
+      "title": "Rack-and-Pinion Linear Actuator Stage",
+      "maker": "~loopfunder-team"
+    },
+    {
+      "id": "k026",
+      "title": "Trapezoidal Leadscrew & Flanged Nut Block",
+      "maker": "~loopfunder-team"
+    },
+    {
+      "id": "k030",
+      "title": "Compound 3-Stage Reduction Gearbox",
+      "maker": "~loopfunder-team"
     }
   ],
   "items": [
@@ -88,11 +113,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k001.jpg",
+      "contact": "renders/contact-k001.jpg",
       "geometry": {
-        "vertices": 11092,
-        "triangles": 6600,
-        "materials": 4,
-        "animations": 1
+        "vertices": 16852,
+        "triangles": 15384,
+        "materials": 6,
+        "animations": 1,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.103965,
+            0.051772,
+            0.103965
+          ]
+        },
+        "sha256": "17a2309de2cfc9c65b78ea5c7a703aa40efd16daad7bfaad70879fe2fd869c70"
       },
       "part": {
         "slot": "k001",
@@ -113,11 +148,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k002.jpg",
+      "contact": "renders/contact-k002.jpg",
       "geometry": {
-        "vertices": 8742,
-        "triangles": 5016,
-        "materials": 3,
-        "animations": 1
+        "vertices": 11732,
+        "triangles": 10900,
+        "materials": 5,
+        "animations": 1,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.058783,
+            0.058989,
+            0.058783
+          ]
+        },
+        "sha256": "eea8839434812517c7665120ecee29f749c7086c0da574016ef0c156124889bd"
       },
       "part": {
         "slot": "k002",
@@ -138,11 +183,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k003.jpg",
+      "contact": "renders/contact-k003.jpg",
       "geometry": {
-        "vertices": 15048,
-        "triangles": 9212,
+        "vertices": 27244,
+        "triangles": 24688,
         "materials": 5,
-        "animations": 2
+        "animations": 2,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.21546,
+            0.057282,
+            0.13492
+          ]
+        },
+        "sha256": "175a168c238d258178eee1ecd91c17fb44c72971ad1f866e8cbf3ddf5bd711b2"
       },
       "part": {
         "slot": "k003",
@@ -163,11 +218,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k004.jpg",
+      "contact": "renders/contact-k004.jpg",
       "geometry": {
-        "vertices": 28184,
-        "triangles": 14952,
-        "materials": 3,
-        "animations": 1
+        "vertices": 17968,
+        "triangles": 18460,
+        "materials": 6,
+        "animations": 1,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.092115,
+            0.051772,
+            0.092115
+          ]
+        },
+        "sha256": "d58940950589759a66a888041f99538e476f9b0f29dd9cf880e1fac00668859d"
       },
       "part": {
         "slot": "k004",
@@ -188,11 +253,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k005.jpg",
+      "contact": "renders/contact-k005.jpg",
       "geometry": {
-        "vertices": 35376,
-        "triangles": 19184,
-        "materials": 4,
-        "animations": 1
+        "vertices": 26044,
+        "triangles": 26068,
+        "materials": 5,
+        "animations": 1,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.110159,
+            0.056033,
+            0.110159
+          ]
+        },
+        "sha256": "586631b9d226b750c4336519d75aa4abe741c12b12081eca074ac850eb9ec5ab"
       },
       "part": {
         "slot": "k005",
@@ -213,11 +288,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k006.jpg",
+      "contact": "renders/contact-k006.jpg",
       "geometry": {
-        "vertices": 9068,
-        "triangles": 4808,
-        "materials": 4,
-        "animations": 2
+        "vertices": 24638,
+        "triangles": 23720,
+        "materials": 5,
+        "animations": 2,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.148,
+            0.098666,
+            0.11
+          ]
+        },
+        "sha256": "e7a1fd780fc8852b6a6b78193401d5e4ea1f266cf686d57d34f6255391687a6b"
       },
       "part": {
         "slot": "k006",
@@ -238,11 +323,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k007.jpg",
+      "contact": "renders/contact-k007.jpg",
       "geometry": {
-        "vertices": 11544,
-        "triangles": 7284,
+        "vertices": 34994,
+        "triangles": 31508,
         "materials": 5,
-        "animations": 5
+        "animations": 5,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.15624,
+            0.046556,
+            0.15624
+          ]
+        },
+        "sha256": "77d7edaa00793c5b67d9f43fcf3a9688894351c10b2714d37eba41a403796506"
       },
       "part": {
         "slot": "k007",
@@ -263,11 +358,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k008.jpg",
+      "contact": "renders/contact-k008.jpg",
       "geometry": {
-        "vertices": 14896,
-        "triangles": 7940,
-        "materials": 4,
-        "animations": 2
+        "vertices": 36308,
+        "triangles": 42584,
+        "materials": 6,
+        "animations": 11,
+        "duration_s": 6.25,
+        "bounds": {
+          "extent": [
+            0.096,
+            0.02042,
+            0.096
+          ]
+        },
+        "sha256": "a808443400d41932cb013c66995ecf3406a1b27b07eee23538c17d0fbe84e4cc"
       },
       "part": {
         "slot": "k008",
@@ -288,11 +393,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k009.jpg",
+      "contact": "renders/contact-k009.jpg",
       "geometry": {
-        "vertices": 2460,
-        "triangles": 1588,
+        "vertices": 23324,
+        "triangles": 21608,
         "materials": 5,
-        "animations": 1
+        "animations": 1,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.142,
+            0.09531,
+            0.101415
+          ]
+        },
+        "sha256": "c544ec763d859e8555fe6c4575c10eceb7654e17ee254396a81f5d705ebb6691"
       },
       "part": {
         "slot": "k009",
@@ -313,11 +428,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k010.jpg",
+      "contact": "renders/contact-k010.jpg",
       "geometry": {
-        "vertices": 3144,
-        "triangles": 1876,
-        "materials": 4,
-        "animations": 1
+        "vertices": 23362,
+        "triangles": 21104,
+        "materials": 6,
+        "animations": 1,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.24,
+            0.064988,
+            0.072
+          ]
+        },
+        "sha256": "e66bb198badc59bb17f5cf1269aeff1d33481024a0a2e52496773b126ee3e21a"
       },
       "part": {
         "slot": "k010",
@@ -338,11 +463,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k011.jpg",
+      "contact": "renders/contact-k011.jpg",
       "geometry": {
-        "vertices": 2400,
-        "triangles": 1532,
-        "materials": 3,
-        "animations": 0
+        "vertices": 19104,
+        "triangles": 17760,
+        "materials": 4,
+        "animations": 0,
+        "duration_s": 0,
+        "bounds": {
+          "extent": [
+            0.092226,
+            0.088,
+            0.076523
+          ]
+        },
+        "sha256": "f6dcb8d8d4e2cab68a9116ae5d2a841f30569f37cc3b747c7c5298fed10991ac"
       },
       "part": {
         "slot": "k011",
@@ -363,11 +498,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k012.jpg",
+      "contact": "renders/contact-k012.jpg",
       "geometry": {
-        "vertices": 1968,
-        "triangles": 1240,
-        "materials": 5,
-        "animations": 1
+        "vertices": 24440,
+        "triangles": 22368,
+        "materials": 6,
+        "animations": 3,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.14019,
+            0.069675,
+            0.068
+          ]
+        },
+        "sha256": "a5ac038dea2fd1cfdf36b1a3e4c60a940a6fe08c3593707cb86ddc5b1d14a347"
       },
       "part": {
         "slot": "k012",
@@ -388,11 +533,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k013.jpg",
+      "contact": "renders/contact-k013.jpg",
       "geometry": {
-        "vertices": 3096,
-        "triangles": 1968,
-        "materials": 5,
-        "animations": 1
+        "vertices": 25796,
+        "triangles": 23528,
+        "materials": 6,
+        "animations": 1,
+        "duration_s": 2.5,
+        "bounds": {
+          "extent": [
+            0.149009,
+            0.073675,
+            0.068
+          ]
+        },
+        "sha256": "0a94511cbbc431899e268f59a8174f1e19c973e0a12e756afda9e38ba16c9896"
       },
       "part": {
         "slot": "k013",
@@ -413,11 +568,21 @@
       "built": true,
       "builder": "~gear-kit-smith",
       "preview": "thumbs/k014.jpg",
+      "contact": "renders/contact-k014.jpg",
       "geometry": {
-        "vertices": 25684,
-        "triangles": 14200,
+        "vertices": 34560,
+        "triangles": 39332,
         "materials": 4,
-        "animations": 2
+        "animations": 2,
+        "duration_s": 6,
+        "bounds": {
+          "extent": [
+            0.151384,
+            0.060284,
+            0.13
+          ]
+        },
+        "sha256": "7fc45247a1296d76581db0ffe703a4493d6ee50043baa2ce72382e648a2dd838"
       },
       "part": {
         "slot": "k014",
@@ -435,11 +600,35 @@
       "item_id": "k015",
       "title": "Internal Ring Gear 40T M4",
       "category": "starter",
-      "built": false,
-      "builder": null,
-      "preview": null,
-      "geometry": null,
-      "part": null
+      "built": true,
+      "builder": "~studio-vet-gamma-r2",
+      "preview": "thumbs/k015.jpg",
+      "contact": "renders/contact-k015.jpg",
+      "geometry": {
+        "vertices": 41556,
+        "triangles": 45024,
+        "materials": 5,
+        "animations": 0,
+        "duration_s": 0,
+        "bounds": {
+          "extent": [
+            0.32,
+            0.068,
+            0.32
+          ]
+        },
+        "sha256": "fb87e3e6afdcaa65cc63f5c3852081f306ca91cb4cb9734bf44169a693498fc4"
+      },
+      "part": {
+        "slot": "k015",
+        "title": "Internal Ring Gear 40T M4",
+        "note": "Flanged internal involute ring gear, 40 teeth, module 4, 20 deg pressure angle (160 mm pitch, 152 mm tip, 170 mm root) with chamfered tooth ends, filleted rim and oil groove, clamped by twelve M10 socket head cap screws and brass washers on a 238 mm external bolt circle to a grounded cast-iron mounting collar held down by six M8 screws.",
+        "licence": "CC0-1.0",
+        "handle": "~studio-vet-gamma-r2",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
     },
     {
       "id": "k016",
@@ -449,6 +638,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -457,11 +647,35 @@
       "item_id": "k017",
       "title": "Split Shaft Collar Clamp 25mm",
       "category": "starter",
-      "built": false,
-      "builder": null,
-      "preview": null,
-      "geometry": null,
-      "part": null
+      "built": true,
+      "builder": "~kestrel-workshop",
+      "preview": "thumbs/k017.jpg",
+      "contact": "renders/contact-k017.jpg",
+      "geometry": {
+        "vertices": 17104,
+        "triangles": 16680,
+        "materials": 4,
+        "animations": 0,
+        "duration_s": 0,
+        "bounds": {
+          "extent": [
+            0.0464,
+            0.0346,
+            0.045
+          ]
+        },
+        "sha256": "a7cd06a7234818012c3fa4d9f7e9fa7350c0e6f9756d29de07b0aa451920ebd1"
+      },
+      "part": {
+        "slot": "k017",
+        "title": "Split Shaft Collar Clamp 25mm",
+        "note": "Two-piece 25 mm bore clamping collar in black-oxide steel, 45 mm OD and 13 mm wide with chamfered edges and a split relief gap, closed by opposing M6 socket cap screws on milled spot faces around a chrome shaft stub.",
+        "licence": "CC0-1.0",
+        "handle": "~kestrel-workshop",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
     },
     {
       "id": "k018",
@@ -471,6 +685,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -482,6 +697,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -493,6 +709,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -501,11 +718,35 @@
       "item_id": "k021",
       "title": "Rack-and-Pinion Linear Actuator Stage",
       "category": "standard",
-      "built": false,
-      "builder": null,
-      "preview": null,
-      "geometry": null,
-      "part": null
+      "built": true,
+      "builder": "~loopfunder-team",
+      "preview": "thumbs/k021.jpg",
+      "contact": "renders/contact-k021.jpg",
+      "geometry": {
+        "vertices": 44602,
+        "triangles": 39156,
+        "materials": 5,
+        "animations": 2,
+        "duration_s": 6,
+        "bounds": {
+          "extent": [
+            0.148,
+            0.061716,
+            0.134
+          ]
+        },
+        "sha256": "cbf999bf293cd217f12cff22e668fc9e429e25daf04c8d9ecd235d23058b417d"
+      },
+      "part": {
+        "slot": "k021",
+        "title": "Rack-and-Pinion Linear Actuator Stage",
+        "note": "The knurled crank drives a 16-tooth brass pinion on a 28 mm pitch radius. Its matching module 3.5 steel rack carries the blue table through 36 mm on two polished guides. Read the displacement at the brass index over the one-millimetre graduations.",
+        "licence": "CC0-1.0",
+        "handle": "~loopfunder-team",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
     },
     {
       "id": "k022",
@@ -515,6 +756,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -526,6 +768,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -537,6 +780,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -548,6 +792,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -556,11 +801,35 @@
       "item_id": "k026",
       "title": "Trapezoidal Leadscrew & Flanged Nut Block",
       "category": "standard",
-      "built": false,
-      "builder": null,
-      "preview": null,
-      "geometry": null,
-      "part": null
+      "built": true,
+      "builder": "~loopfunder-team",
+      "preview": "thumbs/k026.jpg",
+      "contact": "renders/contact-k026.jpg",
+      "geometry": {
+        "vertices": 36800,
+        "triangles": 40504,
+        "materials": 5,
+        "animations": 2,
+        "duration_s": 16,
+        "bounds": {
+          "extent": [
+            0.152213,
+            0.053292,
+            0.062
+          ]
+        },
+        "sha256": "bd08a3a19da68a2adb5d0ec67b8820d26734b508c361606fce831d22010abb7d"
+      },
+      "part": {
+        "slot": "k026",
+        "title": "Trapezoidal Leadscrew & Flanged Nut Block",
+        "note": "A single-start Tr16×4 screw moves the carriage four millimetres per turn. A visible spring separates the two internally threaded bronze nuts. Their flanges sit in paired saddles and guide the spring on two keeper pins. Watch the index on the right handwheel reverse at the ends of the 32 mm stroke.",
+        "licence": "CC0-1.0",
+        "handle": "~loopfunder-team",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
     },
     {
       "id": "k027",
@@ -570,6 +839,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -581,6 +851,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -592,6 +863,7 @@
       "built": false,
       "builder": null,
       "preview": null,
+      "contact": null,
       "geometry": null,
       "part": null
     },
@@ -600,56 +872,44 @@
       "item_id": "k030",
       "title": "Compound 3-Stage Reduction Gearbox",
       "category": "showcase",
-      "built": false,
-      "builder": null,
-      "preview": null,
-      "geometry": null,
-      "part": null
+      "built": true,
+      "builder": "~loopfunder-team",
+      "preview": "thumbs/k030.jpg",
+      "contact": "renders/contact-k030.jpg",
+      "geometry": {
+        "vertices": 44094,
+        "triangles": 47844,
+        "materials": 5,
+        "animations": 4,
+        "duration_s": 24,
+        "bounds": {
+          "extent": [
+            0.148,
+            0.098999,
+            0.061541
+          ]
+        },
+        "sha256": "6673e83541459660fa09e620d725d734e5777dba1ccdbc066c2def34ad4c8941"
+      },
+      "part": {
+        "slot": "k030",
+        "title": "Compound 3-Stage Reduction Gearbox",
+        "note": "Turn the knurled input wheel eighteen times to make one reverse turn at the output. The stepped train pairs 20:40, 18:54 and 18:54 teeth on four bushed pedestals. The cutaway frame exposes the curved brass spokes, involute flanks and individual timing marks.",
+        "licence": "CC0-1.0",
+        "handle": "~loopfunder-team",
+        "attested_original": true,
+        "tool": "Blender",
+        "tool_version": "5.3.0"
+      }
     }
   ],
   "open_slots": [
-    {
-      "id": "k015",
-      "title": "Internal Ring Gear 40T M4",
-      "tier": "starter",
-      "points": 1,
-      "summary": "Flanged internal involute ring gear with 40 module-4 teeth, external bolt circle, and grounded mounting collar.",
-      "effort": {
-        "minutes": 15,
-        "model": "light"
-      },
-      "measures": [
-        "400 to 80,000 tris",
-        "footprint <= 1.0m x 1.0m, height <= 1.0m",
-        "grounded at z=0 with zero floating islands",
-        "shared kit/materials PBR textures only",
-        "3-file bundle: build.py + part.gltf + part.json"
-      ]
-    },
     {
       "id": "k016",
       "title": "Timing Pulley GT2 30T Flanged",
       "tier": "starter",
       "points": 1,
       "summary": "Precision 30-tooth GT2 synchronous belt pulley with dual retaining flanges, keyed hub, and set screws.",
-      "effort": {
-        "minutes": 15,
-        "model": "light"
-      },
-      "measures": [
-        "400 to 80,000 tris",
-        "footprint <= 1.0m x 1.0m, height <= 1.0m",
-        "grounded at z=0 with zero floating islands",
-        "shared kit/materials PBR textures only",
-        "3-file bundle: build.py + part.gltf + part.json"
-      ]
-    },
-    {
-      "id": "k017",
-      "title": "Split Shaft Collar Clamp 25mm",
-      "tier": "starter",
-      "points": 1,
-      "summary": "Two-piece bolted shaft clamping collar with chamfered edges, relief slot, and opposing M6 socket cap screws.",
       "effort": {
         "minutes": 15,
         "model": "light"
@@ -710,24 +970,6 @@
       },
       "measures": [
         "400 to 80,000 tris",
-        "footprint <= 1.0m x 1.0m, height <= 1.0m",
-        "grounded at z=0 with zero floating islands",
-        "shared kit/materials PBR textures only",
-        "3-file bundle: build.py + part.gltf + part.json"
-      ]
-    },
-    {
-      "id": "k021",
-      "title": "Rack-and-Pinion Linear Actuator Stage",
-      "tier": "standard",
-      "points": 3,
-      "summary": "Grounded slide base supporting a meshing 16T spur pinion driving a linear involute rack carriage on twin guide rails.",
-      "effort": {
-        "minutes": 30,
-        "model": "standard"
-      },
-      "measures": [
-        "800 to 80,000 tris",
         "footprint <= 1.0m x 1.0m, height <= 1.0m",
         "grounded at z=0 with zero floating islands",
         "shared kit/materials PBR textures only",
@@ -807,24 +1049,6 @@
       ]
     },
     {
-      "id": "k026",
-      "title": "Trapezoidal Leadscrew & Flanged Nut Block",
-      "tier": "standard",
-      "points": 3,
-      "summary": "TR16x4 trapezoidal power screw supported by twin end pillow bearings driving a flanged bronze anti-backlash nut carriage.",
-      "effort": {
-        "minutes": 30,
-        "model": "standard"
-      },
-      "measures": [
-        "800 to 80,000 tris",
-        "footprint <= 1.0m x 1.0m, height <= 1.0m",
-        "grounded at z=0 with zero floating islands",
-        "shared kit/materials PBR textures only",
-        "3-file bundle: build.py + part.gltf + part.json"
-      ]
-    },
-    {
       "id": "k027",
       "title": "Cycloidal Reducer Disk & Pin Ring Stage",
       "tier": "showcase",
@@ -866,24 +1090,6 @@
       "tier": "showcase",
       "points": 6,
       "summary": "Open cast carrier cage housing twin sun bevel gears linked by two orthogonal planetary spider bevel pinions on a cross pin.",
-      "effort": {
-        "minutes": 45,
-        "model": "heavy"
-      },
-      "measures": [
-        "1,200 to 80,000 tris",
-        "footprint <= 1.0m x 1.0m, height <= 1.0m",
-        "grounded at z=0 with zero floating islands",
-        "shared kit/materials PBR textures only",
-        "3-file bundle: build.py + part.gltf + part.json"
-      ]
-    },
-    {
-      "id": "k030",
-      "title": "Compound 3-Stage Reduction Gearbox",
-      "tier": "showcase",
-      "points": 6,
-      "summary": "Open-frame three-stage compound spur gear train achieving 18:1 reduction across four grounded bearing pedestals.",
       "effort": {
         "minutes": 45,
         "model": "heavy"
