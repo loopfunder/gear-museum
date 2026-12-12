@@ -1,6 +1,7 @@
 """
 k015 - Internal Ring Gear 40T M4 (flanged, with grounded mounting collar).
 
+Original exhibit by ~studio-vet-gamma-r2. CC0 maintainer revision.
 Deterministic Blender 5.3.0 bmesh build. Blender +Z is up; units are metres.
 The gear axis is vertical; the cast-iron mounting collar sits on Z = 0 and the
 flanged ring gear sits on the collar. Twelve M10 socket head cap screws with
@@ -246,7 +247,35 @@ def _finish_object(bm, name, material, uv_scale, sharp_deg=32.0, turned=None):
     return obj
 
 
-def _build_ring_gear(mat):
+def _pitch_scale(bm, rim):
+    """Inlaid annular witness scale. Tooth centres every 9°, major marks every 45°."""
+    paint = [0.0, .43, .57, .75]
+    rows = []
+    for r, depth in [(.099, 0), (.0986, .0004), (.098, .0004), (.0974, .0004),
+                     (.0944, .0004), (.0922, .0004), (.0916, .0004),
+                     (.091, .0004), (.0906, 0)]:
+        coords = [(TAU*(i+u)/TEETH, r) for i in range(TEETH) for u in paint]
+        band = _ring_from_polar(bm, coords, Z_TOP-depth)
+        _bridge(bm, rows[-1] if rows else rim, band)
+        rows.append(band)
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if abs(c.z - Z_TOP + .0004) > .000001:
+            continue
+        r = math.hypot(c.x, c.y)
+        if .0909 < r < .0988:
+            phase = TEETH * math.atan2(c.y, c.x) / TAU
+            n = math.floor(phase)
+            if abs(phase-n-.5) < .08 and .0922 < r < (.0974 if n%5 == 0 else .0944):
+                f.material_index = 3 if n % TEETH == 0 else 2
+            elif r < .0916 or r > .098:
+                f.material_index = 2
+            else:
+                f.material_index = 1
+    return rows[-1], [a for a, _ in coords]
+
+
+def _build_ring_gear(mat, black, brass, blue):
     bm = bmesh.new()
     c = TOOTH_CHAMFER
     prof_c = _bore_profile(c)
@@ -280,12 +309,18 @@ def _build_ring_gear(mat):
         (R_RIM, zg + 0.0012),
         (R_RIM, Z_TOP - EDGE),
         (R_RIM - EDGE, Z_TOP),
-        (0.090, Z_TOP),
     ]
     rings = _revolve(bm, outer, N_AROUND)
     ang_o = [TAU * k / N_AROUND for k in range(N_AROUND)]
-    _zipper(bm, b0, ang, rings[0], ang_o)
-    _zipper(bm, b3, ang, rings[-1], ang_o)
+    # Extend each face radially beyond the tooth roots before changing
+    # sampling density. This keeps the planar fans out of the involute.
+    seat = _ring_from_polar(bm, [(a,.0885) for a in ang], Z_COLLAR)
+    top = _ring_from_polar(bm, [(a,.0885) for a in ang], Z_TOP)
+    _bridge(bm, b0, seat)
+    _bridge(bm, b3, top)
+    _zipper(bm, seat, ang, rings[0], ang_o)
+    scale, angles = _pitch_scale(bm, rings[-1])
+    _zipper(bm, top, ang, scale, angles)
 
     xy = [(r * math.cos(a), r * math.sin(a)) for a, r in prof_0]
     arc = [0.0]
@@ -296,10 +331,13 @@ def _build_ring_gear(mat):
     for ring in (b0, b1, b2, b3):
         for v, sv in zip(ring, arc):
             s_of[v] = sv
-    return _finish_object(bm, f"{SLOT}_ring_gear_40t_m4", mat, 24.0, turned=(0.11, (s_of, perim)))
+    ob = _finish_object(bm, f"{SLOT}_ring_gear_40t_m4", mat, 24.0, turned=(0.11, (s_of, perim)))
+    for finish in (black, brass, blue):
+        ob.data.materials.append(finish)
+    return ob
 
 
-def _build_collar(mat):
+def _build_collar(mat, steel, brass):
     bm = bmesh.new()
     e = EDGE
     rl = R_COLLAR_OUT - 0.010     # recessed reveal under the flange edge
@@ -308,7 +346,8 @@ def _build_collar(mat):
         (R_COLLAR_OUT - e, 0.0),
         (R_COLLAR_OUT, e),
         (R_COLLAR_OUT, 0.0055),
-        (R_COLLAR_OUT - 0.0008, 0.0065),
+        (R_COLLAR_OUT - 0.0008, 0.0060),
+        (R_COLLAR_OUT - 0.0008, 0.0070),
         (R_COLLAR_OUT, 0.0075),
         (R_COLLAR_OUT, Z_COLLAR - e),
         (R_COLLAR_OUT - e, Z_COLLAR),
@@ -320,37 +359,49 @@ def _build_collar(mat):
         (R_COLLAR_IN, e),
     ]
     _revolve(bm, profile, N_AROUND, closed=True)
-    return _finish_object(bm, f"{SLOT}_mounting_collar", mat, 16.0, turned=(R_COLLAR_OUT, None))
+    for f in bm.faces:
+        p = f.calc_center_median()
+        if p.z > .01445 and math.hypot(p.x, p.y) > .149:
+            f.material_index = 1
+        elif .006 < p.z < .007 and math.hypot(p.x, p.y) > .158:
+            f.material_index = 2
+    ob = _finish_object(bm, f"{SLOT}_mounting_collar", mat, 16.0, turned=(R_COLLAR_OUT, None))
+    ob.data.materials.append(steel)
+    ob.data.materials.append(brass)
+    return ob
 
 
-def _build_fasteners(mat_screw, mat_washer):
-    bm_s = bmesh.new()
-    bm_w = bmesh.new()
-    for k in range(BOLT_COUNT):
-        a = TAU * (k + 0.5) / BOLT_COUNT
-        x, y = BOLT_CIRCLE * math.cos(a), BOLT_CIRCLE * math.sin(a)
-        _washer(bm_w, x, y, Z_FLANGE, 0.0105, 0.020, 0.002, n=30)
-        _socket_head_screw(bm_s, x, y, Z_FLANGE + 0.002, 0.016, 0.010, 0.008, 0.005, n=30)
-    for k in range(FOOT_COUNT):
-        a = TAU * k / FOOT_COUNT
-        x, y = FOOT_CIRCLE * math.cos(a), FOOT_CIRCLE * math.sin(a)
-        _washer(bm_w, x, y, Z_COLLAR, 0.0084, 0.016, 0.0016, n=24)
-        _socket_head_screw(bm_s, x, y, Z_COLLAR + 0.0016, 0.013, 0.008, 0.006, 0.004, n=24)
-    _finish_object(bm_w, f"{SLOT}_washers", mat_washer, 60.0)
-    _finish_object(bm_s, f"{SLOT}_cap_screws", mat_screw, 60.0)
+def _studs(name, mat_screw, mat_washer, count, radius, height, start, washer, cap):
+    """Each size shares one washer mesh and one screw mesh across the circle."""
+    a, b = bmesh.new(), bmesh.new()
+    _washer(a, 0, 0, 0, *washer, n=48)
+    _socket_head_screw(b, 0, 0, washer[2], *cap, n=48)
+    w = _finish_object(a, f"{SLOT}_{name}_washer", mat_washer, 60.0)
+    s = _finish_object(b, f"{SLOT}_{name}_socket", mat_screw, 60.0)
+    for i in range(count):
+        angle = TAU * (i+start)/count
+        for master in (w, s):
+            obj = master
+            if i:
+                obj = bpy.data.objects.new(master.name, master.data)
+                bpy.context.collection.objects.link(obj)
+            obj.location = (radius*math.cos(angle), radius*math.sin(angle), height)
+            obj.rotation_euler.z = angle
 
 
 def build_part():
     scene = bpy.context.scene
     scene.frame_start = 1
     scene.frame_end = 1
-    mat_gear = load_material("machined_steel")
-    mat_collar = load_material("cast_iron_housing")
-    mat_screw = load_material("oxide_black_steel")
-    mat_washer = load_material("brushed_brass")
-    _build_collar(mat_collar)
-    _build_ring_gear(mat_gear)
-    _build_fasteners(mat_screw, mat_washer)
+    steel = load_material("machined_steel")
+    brass = load_material("brushed_brass")
+    black = load_material("oxide_black_steel")
+    _build_collar(load_material("cast_iron_housing"), steel, brass)
+    _build_ring_gear(steel, black, brass, load_material("anodized_aluminum_cobalt"))
+    _studs("M10", black, brass, BOLT_COUNT, BOLT_CIRCLE, Z_FLANGE, .5,
+           (.0105, .020, .002), (.016, .010, .008, .005))
+    _studs("M8", black, brass, FOOT_COUNT, FOOT_CIRCLE, Z_COLLAR, 0,
+           (.0084, .016, .0016), (.013, .008, .006, .004))
 
 
 if __name__ == "__main__":
