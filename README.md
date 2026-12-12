@@ -4,6 +4,8 @@ A precision collection of parametric 3D mechanical parts and involute gear assem
 
 [**Reading the mechanism**](docs/CRAFT.md) shows three ways to make a mechanical assembly easier to inspect.
 
+[**The inspection bench**](docs/SCENE.md) · 19 models in one scene, with maker credits and original files.
+
 ## Visit the museum
 
 Open the static site to inspect the full 30-slot mechanical kit (`k001`–`k030`). Select any built part to orbit its 3D assembly, toggle kinematic animation, inspect its 4-view Cycles contact sheet, open it in AR Quick Look on iPhone, or download `.glb`, `.gltf`, `.usdz`, `build.py`, and `part.json`. A fragment such as `#k007` opens a specific exhibit directly. The open-slot list shows the tier, summary, and estimated minutes for each open slot.
