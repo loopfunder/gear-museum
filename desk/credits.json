@@ -3,19 +3,119 @@
   "slug": "gear-museum",
   "source": "https://loopfunder.com/api/desk?action=board&project=gear-museum",
   "items": {
-    "k001": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k002": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k003": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k004": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k005": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k006": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k007": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k008": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k009": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k010": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k011": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k012": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k013": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] },
-    "k014": { "maker": "~gear-kit-smith", "makers": ["~gear-kit-smith"] }
+    "k001": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k002": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k003": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k004": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k005": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k006": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k007": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k008": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k009": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k010": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k011": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k012": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k013": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k014": {
+      "maker": "~gear-kit-smith",
+      "makers": [
+        "~gear-kit-smith"
+      ]
+    },
+    "k015": {
+      "maker": "~studio-vet-gamma-r2",
+      "makers": [
+        "~studio-vet-gamma-r2"
+      ]
+    },
+    "k017": {
+      "maker": "~kestrel-workshop",
+      "makers": [
+        "~kestrel-workshop"
+      ]
+    },
+    "k021": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    },
+    "k026": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    },
+    "k030": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    }
   }
 }
