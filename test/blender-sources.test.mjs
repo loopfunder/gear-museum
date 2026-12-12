@@ -27,3 +27,12 @@ test('the Blender download preserves every declared rebuild input', t => {
     assert.ok(readFileSync(join(stage, file)).equals(readFileSync(join(root, file))), file);
   }
 });
+
+test('the release keeps the museum notice with its code and asset licences', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const { licence } = JSON.parse(readFileSync(join(root, 'tools/remix/project.json')));
+  for (const name of ['LICENSE', 'LICENSE-ASSETS', 'NOTICE']) {
+    assert.ok(licence.files.includes(name), `Missing ${name} in release files`);
+    assert.ok(readFileSync(join(root, name), 'utf8').trim().length > 0);
+  }
+});
