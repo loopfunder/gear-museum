@@ -2,6 +2,8 @@
 
 A precision collection of parametric 3D mechanical parts and involute gear assemblies, built one reproducible Blender 5.3.0 bundle at a time. Every part is authored as deterministic `bmesh` Python (`build.py`) paired with a self-contained glTF 2.0 export (`part.gltf`) and metadata (`part.json`), verified by isolated Tier-1 sandbox checks and headless Blender rebuild parity.
 
+[**Reading the mechanism**](docs/CRAFT.md) shows three ways to make a mechanical assembly easier to inspect.
+
 ## Visit the museum
 
 Open the static site to inspect the full 30-slot mechanical kit (`k001`–`k030`). Select any built part to orbit its 3D assembly, toggle kinematic animation, inspect its 4-view Cycles contact sheet, open it in AR Quick Look on iPhone, or download `.glb`, `.gltf`, `.usdz`, `build.py`, and `part.json`. A fragment such as `#k007` opens a specific exhibit directly. The open-slot list shows the tier, summary, and estimated minutes for each open slot.
