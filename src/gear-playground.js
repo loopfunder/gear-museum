@@ -15,7 +15,7 @@ import {
   gearAngleAtTime,
   getGearSpec,
   hasGearCollision,
-  pitchCenterDistance,
+  tipRadius,
   pitchRadius,
   summarizeGearTrain,
 } from './gear-playground-math.js';
@@ -69,11 +69,11 @@ function buildWorkbenchBaseplate(THREE) {
   plate.receiveShadow = true;
   base.add(plate);
 
-  // Subtle recessed T-slot rails across the plate
+  // Flush inlaid strips across the plate
   for (const z of [-0.11, 0, 0.11]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.0012, 0.008), slotMat);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.00004, 0.008), slotMat);
     rail.name = `tslot_${z.toFixed(2)}`;
-    rail.position.set(0, PLATE_TOP_Y + 0.0004, z);
+    rail.position.set(0, PLATE_TOP_Y + 0.00002, z);
     rail.receiveShadow = true;
     base.add(rail);
   }
@@ -122,7 +122,7 @@ function buildPitchCircleRing(THREE, radius, colorHex = 0xd9a441) {
   return line;
 }
 
-function buildStandaloneMandrel(THREE, radiusM = 0.0085) {
+function buildStandaloneMandrel(THREE, { shaftRadius, collarHeight }) {
   const grp = new THREE.Group();
   grp.name = 'gear_mandrel_assembly';
   const chromeMat = new THREE.MeshStandardMaterial({
@@ -137,19 +137,27 @@ function buildStandaloneMandrel(THREE, radiusM = 0.0085) {
     roughness: 0.36,
     metalness: 0.84,
   });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radiusM, radiusM, 0.048, 32), chromeMat);
-  shaft.name = 'mandrel_pin';
-  shaft.position.set(0, 0.024, 0);
-  shaft.castShadow = true;
-  shaft.receiveShadow = true;
-
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(radiusM * 2.1, radiusM * 2.1, 0.005, 36), bronzeMat);
-  collar.name = 'thrust_collar';
-  collar.position.set(0, 0.0025, 0);
-  collar.castShadow = true;
-  collar.receiveShadow = true;
-
-  grp.add(shaft, collar);
+  function turned(name, bottomRadius, topRadius, base, top, material, segments = 48) {
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(topRadius, bottomRadius, top - base, segments),
+      material,
+    );
+    mesh.name = name;
+    mesh.position.y = (base + top) / 2;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    grp.add(mesh);
+  }
+  // One continuous support from the plate to the underside of the hub.
+  // The final bronze face sits 6.5 mm above the plate on both k003 inserts.
+  const rim = shaftRadius + 0.0075;
+  turned('mandrel_foot', rim, rim, 0, 0.003, chromeMat);
+  turned('collar_chamfer', rim, rim - 0.0015, 0.003, 0.0045, bronzeMat);
+  turned('thrust_collar', rim - 0.0015, rim - 0.0015, 0.0045, collarHeight, bronzeMat);
+  turned('mandrel_pin', shaftRadius, shaftRadius, collarHeight, 0.037, chromeMat);
+  turned('retaining_washer', shaftRadius + 0.003, shaftRadius + 0.003, 0.037, 0.039, bronzeMat);
+  turned('cap', shaftRadius * 0.77, shaftRadius * 0.77, 0.039, 0.0415, chromeMat, 6);
+  turned('cap_chamfer', shaftRadius * 0.77, shaftRadius * 0.64, 0.0415, 0.042, chromeMat, 6);
   return grp;
 }
 
@@ -262,7 +270,10 @@ export function createGearPlayground({ container }) {
     if (teethReadoutEl) {
       teethReadoutEl.textContent = `${summary.totalTeeth}T (${summary.gearCount} gear${summary.gearCount === 1 ? '' : 's'})`;
     }
-    if (chainReadoutEl) chainReadoutEl.textContent = summary.chainText;
+    if (chainReadoutEl) {
+      const comparing = nodes.some((n) => n.comparison);
+      chainReadoutEl.textContent = comparing ? 'Ratio study · ' + summary.chainText : summary.chainText;
+    }
 
     const sel = nodes.find((n) => n.id === selectedId);
     if (selectedInfoEl) {
@@ -337,13 +348,12 @@ export function createGearPlayground({ container }) {
 
     if (spec.extractNode) {
       const target = src.getObjectByName(spec.extractNode);
-      if (target) {
-        const cloned = target.clone(true);
-        const [ox, oy, oz] = spec.recenterOffset || [0, 0, 0];
-        cloned.position.set(cloned.position.x + ox, cloned.position.y + oy, cloned.position.z + oz);
-        rotor.add(cloned);
-      }
-      const mandrel = buildStandaloneMandrel(THREE, spec.teeth <= 16 ? 0.0088 : 0.0108);
+      if (!target) throw new Error('Missing rotor ' + spec.extractNode);
+      const cloned = target.clone(true);
+      const [ox, oy, oz] = spec.recenterOffset;
+      cloned.position.set(cloned.position.x + ox, cloned.position.y + oy, cloned.position.z + oz);
+      rotor.add(cloned);
+      const mandrel = buildStandaloneMandrel(THREE, spec);
       root.add(mandrel, rotor);
     } else {
       const cloned = src.clone(true);
@@ -352,6 +362,7 @@ export function createGearPlayground({ container }) {
       cloned.traverse((obj) => {
         if (rotSet.has(obj.name)) toMove.push(obj);
       });
+      if (toMove.length !== rotSet.size) throw new Error('Incomplete rotor for ' + spec.id);
       for (const obj of toMove) {
         obj.parent?.remove(obj);
         rotor.add(obj);
@@ -406,7 +417,7 @@ export function createGearPlayground({ container }) {
         ...SNAP_ANGLES_DEG.filter((a) => a !== ((preferred % 360) + 360) % 360),
       ];
       let chosen = null;
-      const childR = pitchRadius(spec);
+      const childR = tipRadius(spec);
       for (const ang of candidateAngles) {
         const placed = computeMeshedPlacement(parent, spec, ang);
         if (!hasGearCollision(placed.x, placed.z, childR, nodes, parent.id)) {
@@ -427,11 +438,15 @@ export function createGearPlayground({ container }) {
         angleDeg: chosen.angleDeg,
         initialAngle: chosen.initialAngle,
         speedRatio: chosen.speedRatio,
+        mirrorZ: chosen.mirrorZ,
+        comparison: chosen.comparison,
         group: built.root,
         rotor: built.rotor,
       };
     }
 
+    // Mirror matched helices in the rotor frame. Their shafts stay vertical.
+    if (node.mirrorZ) node.rotor.scale.z = -1;
     node.group.position.set(node.x, 0, node.z);
     gearsGroup.add(node.group);
     nodes.push(node);
@@ -445,7 +460,11 @@ export function createGearPlayground({ container }) {
     requestOnceRedraw();
 
     if (parent) {
-      const dMm = (pitchCenterDistance(parent.spec, spec) * 1000).toFixed(1);
+      const dMm = (Math.hypot(parent.x - node.x, parent.z - node.z) * 1000).toFixed(1);
+      if (node.comparison) {
+        setStatus(`Comparing ${spec.shortLabel} with ${parent.spec.shortLabel}. Different helix angles run side by side with a 2 mm gap.`);
+        return node;
+      }
       setStatus(`Meshed ${spec.shortLabel} (${spec.teeth}T) to ${parent.spec.shortLabel} at ${node.angleDeg}° (center distance ${dMm}mm).`);
     } else {
       setStatus(`Placed drive gear ${spec.shortLabel} (${spec.teeth}T) at workbench center.`);
@@ -507,7 +526,8 @@ export function createGearPlayground({ container }) {
         z: i === 0 ? 0 : undefined,
         select: i === STARTER_TRAIN.length - 1,
       });
-      if (g) created.push(g);
+      if (!g) return;
+      created.push(g);
     }
     setStatus('3-Gear Starter Train active (12T → 24T → 32T, 1 : 2.67) — click any gear to branch or snap more stages.');
   }
@@ -682,7 +702,7 @@ export function createGearPlayground({ container }) {
     stageEl.id = 'gear-playground-stage';
     statusEl = el('div', 'gp-status', 'Opening 3D gear workbench…');
     statusEl.setAttribute('role', 'status');
-    const hint = el('div', 'gp-hint', 'Drag to orbit · Scroll/pinch to zoom · Click any gear to select it as parent · Golden rings mark exact pitch circles');
+    const hint = el('div', 'gp-hint', 'Drag to orbit · Scroll/pinch to zoom · Click any gear to select it as parent · Gold rings show reference pitch circles');
     stageWrap.append(stageEl, statusEl, hint);
 
     // Right kinematic & meshing inspector
@@ -741,7 +761,7 @@ export function createGearPlayground({ container }) {
       rebuildPitchRings();
       requestOnceRedraw();
     });
-    pitchLbl.append(pitchCheck, el('span', '', 'Show tangent pitch circles'));
+    pitchLbl.append(pitchCheck, el('span', '', 'Show reference pitch circles'));
 
     // Remove selected gear button
     const removeBtn = el('button', 'btn gp-danger', 'Remove Selected Gear');

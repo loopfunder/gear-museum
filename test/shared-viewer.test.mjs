@@ -35,10 +35,10 @@ test('gear-museum loads the shared Loopfunder viewer at true scale with zero thi
 });
 
 test('placeGear preserves the curated workbench arrangement at true scale (metres) with non-overlapping positions', () => {
-  assert.equal(Object.keys(BENCH_LAYOUT).length, 14);
+  assert.equal(Object.keys(BENCH_LAYOUT).length, 19);
 
   const placements = [];
-  for (let i = 1; i <= 18; i++) {
+  for (let i = 1; i <= 30; i++) {
     const id = `k${String(i).padStart(3, '0')}`;
     const p = placeGear({ item_id: id }, i - 1);
     assert.equal(p.scale, 1);

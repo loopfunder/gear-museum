@@ -23,6 +23,13 @@ export const BENCH_LAYOUT = Object.freeze({
   k008: [-0.03, -0.18, 0.0],
   k012: [0.13, -0.18, 12.0],
   k013: [0.30, -0.18, -12.0],
+
+  // The 320 mm display at k015 needs the full depth of the two rear rows.
+  k015: [0.31, 0.43, 0],
+  k017: [-0.325, 0.35, 0],
+  k021: [-0.103, 0.357, 5],
+  k026: [-0.30, 0.48, -7],
+  k030: [-0.08, 0.52, 5],
 });
 
 export function pieceUrl(itemId) {
@@ -44,14 +51,14 @@ export function placeGear(piece, index = 0) {
     };
   }
 
-  // Deterministic non-overlapping rows behind the opening 14 bench slots for k015+
+  // Keep unassigned exhibits behind the two curated rear rows.
   const numMatch = /^k(\d{3})$/.exec(id);
   const overflowIdx = numMatch ? Math.max(0, Number(numMatch[1]) - 15) : Math.max(0, index - 14);
   const cols = 5;
   const col = overflowIdx % cols;
   const row = Math.floor(overflowIdx / cols);
   const bx = -0.32 + col * 0.16;
-  const by = 0.35 + row * 0.18;
+  const by = 0.73 + row * 0.18;
   return {
     position: [bx, 0, -by],
     rotationY: 0,
