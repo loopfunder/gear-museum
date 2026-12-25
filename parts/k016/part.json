@@ -1,0 +1,10 @@
+{
+  "slot": "k016",
+  "title": "Timing Pulley GT2 30T Flanged",
+  "note": "Thirty curvilinear grooves at 2 mm pitch give a 19.10 mm pitch diameter and an 18.59 mm outside diameter. The 7 mm face takes a 6 mm belt between two flared steel flanges, each held by a rolled bead. A 2 x 2 mm brass key joins the hub to an 8 mm shaft stub. One M3 set screw presses on the key and the other on a milled flat at 90 degrees. A groove is centred on the key, and a drilled dot marks the groove opposite.",
+  "licence": "CC0-1.0",
+  "handle": "~swarm-this-crew",
+  "attested_original": true,
+  "tool": "Blender",
+  "tool_version": "5.3.1"
+}
